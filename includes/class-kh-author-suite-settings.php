@@ -172,6 +172,9 @@ class KH_Author_Suite_Settings {
 			// Prime cache so register_post_type() reads the slug being saved, not the prior request cache.
 			$this->cache = $clean;
 			if ( (int) $clean['enable_short_stories'] === 1 && class_exists( KH_Author_Suite_Short_Stories::class ) ) {
+				if ( post_type_exists( KH_Author_Suite_Short_Stories::POST_TYPE ) ) {
+					unregister_post_type( KH_Author_Suite_Short_Stories::POST_TYPE );
+				}
 				KH_Author_Suite_Short_Stories::register_post_type();
 			}
 			delete_option( 'rewrite_rules' );

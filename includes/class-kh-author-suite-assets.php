@@ -37,6 +37,20 @@ class KH_Author_Suite_Assets {
 	public function hooks(): void {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue' ) );
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor_books' ) );
+		add_filter( 'body_class', array( $this, 'body_class' ) );
+	}
+
+	/**
+	 * Body classes for palette-scoped styles (e.g. dark Blocksy comment-form contrast).
+	 *
+	 * @param string[] $classes Existing classes.
+	 * @return string[]
+	 */
+	public function body_class( array $classes ): array {
+		if ( KH_Author_Suite_Settings::instance()->enabled( 'enable_dark_blocksy' ) ) {
+			$classes[] = 'kh-dark-blocksy';
+		}
+		return $classes;
 	}
 
 	/**

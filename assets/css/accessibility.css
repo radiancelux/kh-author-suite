@@ -40,33 +40,33 @@ body.kh-a11y .wp-block-jetpack-subscriptions input[type="email"] {
 	border: 2px solid #a8b0be !important;
 }
 
-body.kh-a11y .ct-footer a,
-body.kh-a11y footer a {
+body.kh-a11y.kh-dark-blocksy .ct-footer a,
+body.kh-a11y.kh-dark-blocksy footer a {
 	color: #f8f9fa !important;
 	text-decoration: underline !important;
 	text-underline-offset: 3px;
 }
 
-body.kh-a11y .ct-footer a:hover,
-body.kh-a11y footer a:hover {
+body.kh-a11y.kh-dark-blocksy .ct-footer a:hover,
+body.kh-a11y.kh-dark-blocksy footer a:hover {
 	color: #ffb3b3 !important;
 }
 
 /* Core comment form on dark Blocksy singles (hero demo post). */
-body.kh-a11y #reply-title,
-body.kh-a11y #commentform label,
-body.kh-a11y #email-notes,
-body.kh-a11y .required-field-message,
-body.kh-a11y .comment-form-author label,
-body.kh-a11y .comment-form-email label,
-body.kh-a11y .comment-form-url label,
-body.kh-a11y .comment-form-comment label,
-body.kh-a11y label[for="wp-comment-cookies-consent"] {
+body.kh-a11y.kh-dark-blocksy #reply-title,
+body.kh-a11y.kh-dark-blocksy #commentform label,
+body.kh-a11y.kh-dark-blocksy #email-notes,
+body.kh-a11y.kh-dark-blocksy .required-field-message,
+body.kh-a11y.kh-dark-blocksy .comment-form-author label,
+body.kh-a11y.kh-dark-blocksy .comment-form-email label,
+body.kh-a11y.kh-dark-blocksy .comment-form-url label,
+body.kh-a11y.kh-dark-blocksy .comment-form-comment label,
+body.kh-a11y.kh-dark-blocksy label[for="wp-comment-cookies-consent"] {
 	color: #f8f9fa !important;
 }
 
-body.kh-a11y #submit.comment-form__submit,
-body.kh-a11y #submit {
+body.kh-a11y.kh-dark-blocksy #submit.comment-form__submit,
+body.kh-a11y.kh-dark-blocksy #submit {
 	color: #12141a !important;
 	background-color: #f8f9fa !important;
 	border: 2px solid #f8f9fa !important;

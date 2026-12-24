@@ -24,6 +24,13 @@ async function setToggle(page: import('@playwright/test').Page, field: string, o
   await page.waitForSelector('.notice-success, .updated', { timeout: 15_000 });
 }
 
+async function setStoriesSlug(page: import('@playwright/test').Page, slug: string): Promise<void> {
+  await gotoPath(page, paths.settings);
+  await page.fill('input[name="kh_author_suite_settings[stories_slug]"]', slug);
+  await page.locator('#submit').click();
+  await page.waitForSelector('.notice-success, .updated', { timeout: 15_000 });
+}
+
 test.describe('settings persistence and front-end effects', () => {
   test.describe.configure({ mode: 'serial' });
 
@@ -47,6 +54,7 @@ test.describe('settings persistence and front-end effects', () => {
       await page.locator(`input[name="kh_author_suite_settings[${field}]"]`).check();
     }
     await page.locator('input[name="kh_author_suite_settings[show_review_count]"]').uncheck();
+    await page.locator('input[name="kh_author_suite_settings[stories_slug]"]').fill('stories');
     await page.locator('#submit').click();
     await page.waitForSelector('.notice-success, .updated', { timeout: 15_000 });
     await gotoPath(page, '/stories/');
@@ -86,6 +94,28 @@ test.describe('settings persistence and front-end effects', () => {
     { field: 'review_pull_quotes', path: paths.reviews, onProbe: (h) => h.includes('kh-reviews-shell--pullquote') },
     { field: 'show_review_count', path: paths.reviews, onProbe: (h) => h.includes('kh-show-review-count') },
   ];
+
+  test('stories_slug change moves archive and retires the previous path', async ({ page }) => {
+    await loginAdmin(page);
+    const previousArchive = paths.storiesArchive;
+    const altSlug = 'tales';
+    try {
+      await gotoPath(page, previousArchive);
+      await expect(page.locator('body')).toContainText('Midnight on the Dock');
+
+      await setStoriesSlug(page, altSlug);
+      await gotoPath(page, `/${altSlug}/`);
+      await expect(page.locator('body')).toContainText('Midnight on the Dock');
+      await expect(page.locator('.kh-stories-archive').first()).toBeVisible();
+
+      const stale = await page.goto(previousArchive, { waitUntil: 'domcontentloaded' });
+      expect(stale?.status()).toBe(404);
+      const staleHtml = await page.content();
+      expect(staleHtml).not.toContain('kh-stories-archive');
+    } finally {
+      await setStoriesSlug(page, 'stories');
+    }
+  });
 
   for (const c of cases) {
     test(`toggle ${c.field} persists and affects front end`, async ({ page }) => {

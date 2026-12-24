@@ -15,12 +15,18 @@
 
 .kh-stories-archive-title {
 	margin: 0 0 10px;
-	color: #f8f9fa;
 }
 
 .kh-stories-archive-lead {
 	margin: 0 auto;
 	max-width: 40rem;
+}
+
+body.kh-dark-blocksy .kh-stories-archive-title {
+	color: #f8f9fa;
+}
+
+body.kh-dark-blocksy .kh-stories-archive-lead {
 	color: #9aa3b2;
 }
 
