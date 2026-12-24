@@ -24,9 +24,6 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Generate playground media
-        run: npm run playground:assets
-
       - name: Run Playwright E2E
         run: npm run test:e2e
         env:

@@ -3,17 +3,13 @@
  * Headless Playground server for Playwright (prints base URL, handles SIGTERM).
  */
 import { spawn } from 'node:child_process';
-import { playgroundCliArgs } from './wp-cli-args.mjs';
+import { playgroundNodeArgv } from './wp-cli-args.mjs';
 
 const port = process.env.PLAYGROUND_PORT || '9400';
 const baseURL = process.env.PLAYGROUND_URL || `http://127.0.0.1:${port}`;
 
-const bin = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-const args = [
-  '@wp-playground/cli@latest',
-  ...playgroundCliArgs(),
-  `--port=${port}`,
-];
+const bin = process.execPath;
+const args = playgroundNodeArgv([`--port=${port}`]);
 
 let child;
 let shuttingDown = false;
@@ -34,7 +30,6 @@ process.on('SIGTERM', () => shutdown('SIGTERM'));
 child = spawn(bin, args, {
   stdio: ['ignore', 'pipe', 'pipe'],
   env: { ...process.env },
-  shell: process.platform === 'win32',
 });
 
 const readyPatterns = [/listening/i, /started/i, /available at/i, /http:\/\//i];
