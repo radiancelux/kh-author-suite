@@ -48,7 +48,7 @@ if ( 0 === $failures ) {
 $main = file_get_contents( $root . '/kh-author-suite.php' );
 $required_headers = array(
 	'Plugin Name:       KH Author Suite',
-	'Version:           1.1.1',
+	'Version:           1.1.2',
 	'Requires at least: 6.5',
 	'Requires PHP:      8.2',
 	'License:           GPL-2.0-or-later',
@@ -145,8 +145,88 @@ if ( ! is_string( $short_stories_src ) || ! str_contains( $short_stories_src, "'
 	kh_fail( 'short stories should enqueue admin list accordion assets' );
 } elseif ( ! str_contains( $short_stories_src, '%1$d ch · %2$d min' ) ) {
 	kh_fail( 'admin reading column should show combined chapter totals' );
+} elseif ( ! str_contains( $short_stories_src, 'is_admin()' ) || ! str_contains( $short_stories_src, "'draft', 'pending', 'future', 'private'" ) ) {
+	kh_fail( 'visible_chapter_statuses should include unpublished statuses in admin for editors' );
 } else {
 	kh_pass( 'hierarchical short story CPT' );
+}
+
+// --- visible_chapter_statuses: admin vs public ---
+if ( ! function_exists( 'is_preview' ) ) {
+	function is_preview() {
+		return ! empty( $GLOBALS['kh_stub_is_preview'] );
+	}
+}
+if ( ! function_exists( 'is_admin' ) ) {
+	function is_admin() {
+		return ! empty( $GLOBALS['kh_stub_is_admin'] );
+	}
+}
+if ( ! function_exists( 'current_user_can' ) ) {
+	function current_user_can( $capability, ...$args ) {
+		return ! empty( $GLOBALS['kh_stub_can_edit'] );
+	}
+}
+
+require_once $root . '/includes/class-kh-author-suite-short-stories.php';
+
+$GLOBALS['kh_stub_is_preview'] = false;
+$GLOBALS['kh_stub_is_admin']   = false;
+$GLOBALS['kh_stub_can_edit']   = false;
+$public_statuses               = KH_Author_Suite_Short_Stories::visible_chapter_statuses( 1 );
+if ( array( 'publish' ) !== $public_statuses ) {
+	kh_fail( 'public chapter statuses should be publish-only, got ' . json_encode( $public_statuses ) );
+} else {
+	kh_pass( 'public chapter statuses publish-only' );
+}
+
+$GLOBALS['kh_stub_is_admin'] = true;
+$GLOBALS['kh_stub_can_edit'] = true;
+$admin_statuses              = KH_Author_Suite_Short_Stories::visible_chapter_statuses( 1 );
+$expected_admin              = array( 'publish', 'draft', 'pending', 'future', 'private' );
+if ( $expected_admin !== $admin_statuses ) {
+	kh_fail( 'admin editor chapter statuses mismatch, got ' . implode( ',', $admin_statuses ) );
+} else {
+	kh_pass( 'admin editor chapter statuses include unpublished' );
+}
+
+$GLOBALS['kh_stub_can_edit'] = false;
+$admin_no_cap                = KH_Author_Suite_Short_Stories::visible_chapter_statuses( 1 );
+if ( array( 'publish' ) !== $admin_no_cap ) {
+	kh_fail( 'admin without edit capability should stay publish-only' );
+} else {
+	kh_pass( 'admin without edit capability publish-only' );
+}
+
+$GLOBALS['kh_stub_is_admin']   = false;
+$GLOBALS['kh_stub_is_preview'] = true;
+$GLOBALS['kh_stub_can_edit']   = true;
+$preview_statuses              = KH_Author_Suite_Short_Stories::visible_chapter_statuses( 1 );
+if ( $expected_admin !== $preview_statuses ) {
+	kh_fail( 'preview chapter statuses mismatch' );
+} else {
+	kh_pass( 'preview editor chapter statuses include unpublished' );
+}
+
+$main = file_get_contents( $root . '/kh-author-suite.php' );
+if ( ! is_string( $main ) || ! str_contains( $main, "define( 'KH_AUTHOR_SUITE_VERSION', '1.1.2' )" ) ) {
+	kh_fail( 'KH_AUTHOR_SUITE_VERSION should be 1.1.2' );
+} else {
+	kh_pass( 'KH_AUTHOR_SUITE_VERSION 1.1.2' );
+}
+
+$changelog = file_get_contents( $root . '/CHANGELOG.md' );
+if ( ! is_string( $changelog ) || ! str_contains( $changelog, '## 1.1.2' ) ) {
+	kh_fail( 'CHANGELOG should include 1.1.2 section' );
+} else {
+	kh_pass( 'CHANGELOG 1.1.2 section' );
+}
+
+$seed_src = file_get_contents( $root . '/playground/seed.php' );
+if ( ! is_string( $seed_src ) || ! str_contains( $seed_src, 'harbor-drafts' ) || ! str_contains( $seed_src, "'post_status' => 'draft'" ) ) {
+	kh_fail( 'seed should include a draft-only chapter parent for admin reading time' );
+} else {
+	kh_pass( 'seed draft-only serialized parent' );
 }
 
 $admin_accordion_js  = $root . '/assets/js/admin-short-stories.js';

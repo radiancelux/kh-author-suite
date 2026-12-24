@@ -41,11 +41,11 @@ test.describe('All Short Stories admin accordion', () => {
     await gotoPath(page, '/wp-admin/edit.php?post_type=kh_short_story');
 
     await expect(page.locator('#kh-author-suite-admin-short-stories-js')).toBeAttached();
-    await expect(page.locator('tr.kh-chapter-parent')).toHaveCount(1);
+    await expect(page.locator('tr.kh-chapter-parent')).toHaveCount(2);
 
-    const parent = page.locator('tr.kh-chapter-parent').first();
+    const parent = page.locator('tr.kh-chapter-parent').filter({ hasText: 'Sphaira' });
     const toggle = parent.locator('button.kh-chapter-toggle');
-    const children = page.locator('tr.kh-chapter-child');
+    const children = page.locator('tr.kh-chapter-child').filter({ hasText: /Chapter (One|Two|Three)/ });
 
     await expect(toggle).toBeVisible();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -99,11 +99,23 @@ test.describe('All Short Stories admin accordion', () => {
     await loginAdmin(page);
     await gotoPath(page, '/wp-admin/edit.php?post_type=kh_short_story');
 
-    const parent = page.locator('tr.kh-chapter-parent').first();
+    const parent = page.locator('tr.kh-chapter-parent').filter({ hasText: 'Sphaira' });
     await expect(parent.locator('td.column-kh_reading')).toHaveText(/\d+ ch · \d+ min/);
 
     const standalone = page.locator('#the-list > tr.level-0').filter({ hasText: 'Midnight on the Dock' });
     await expect(standalone.locator('td.column-kh_reading')).toHaveText(/^\d+ min$/);
+  });
+
+  test('draft-only chapters count in admin Reading time column', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile', 'wp-admin list table UX is desktop-oriented');
+
+    await loginAdmin(page);
+    await gotoPath(page, '/wp-admin/edit.php?post_type=kh_short_story');
+
+    const draftParent = page.locator('tr.kh-chapter-parent').filter({ hasText: 'Harbor Drafts' });
+    await expect(draftParent).toBeVisible();
+    await expect(draftParent.locator('td.column-kh_reading')).toHaveText(/2 ch · 20 min/);
+    await expect(draftParent.locator('button.kh-chapter-toggle')).toContainText(/2 chapters/i);
   });
 });
 

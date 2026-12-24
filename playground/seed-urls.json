@@ -11,5 +11,7 @@
   "storySerialized": "/stories/sphaira/",
   "storyChapter1": "/stories/sphaira/chapter-one/",
   "storyChapter2": "/stories/sphaira/chapter-two/",
+  "storyDraftParent": "/stories/harbor-drafts/",
+  "storyDraftChapter1": "/stories/harbor-drafts/draft-berth/",
   "settings": "/wp-admin/options-general.php?page=kh-author-suite"
 }

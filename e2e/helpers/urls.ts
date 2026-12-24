@@ -14,6 +14,8 @@ export type SeedUrls = {
   storySerialized: string;
   storyChapter1: string;
   storyChapter2: string;
+  storyDraftParent: string;
+  storyDraftChapter1: string;
   settings: string;
 };
 
@@ -42,5 +44,7 @@ export const paths = {
   storySerialized: pathOnly('storySerialized'),
   storyChapter1: pathOnly('storyChapter1'),
   storyChapter2: pathOnly('storyChapter2'),
+  storyDraftParent: pathOnly('storyDraftParent'),
+  storyDraftChapter1: pathOnly('storyDraftChapter1'),
   settings: pathOnly('settings'),
 } as const;
