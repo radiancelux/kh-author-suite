@@ -429,6 +429,59 @@ HTML;
 				)
 			);
 		}
+
+		// Published parent whose chapters remain unpublished — exercises admin Reading time.
+		$draft_parent_id = self::upsert_post(
+			'harbor-drafts',
+			'Harbor Drafts',
+			'<p>A parent story whose chapters are still unpublished drafts for admin Reading time coverage.</p>',
+			KH_Author_Suite_Short_Stories::POST_TYPE,
+			array(
+				'post_parent'  => 0,
+				'post_excerpt' => 'Serialized parent with draft-only chapters.',
+				'menu_order'   => 4,
+			)
+		);
+
+		$draft_chapters = array(
+			array(
+				'slug'  => 'draft-berth',
+				'title' => 'Draft Berth',
+				'body'  => '<p>The berth ropes creaked in the fog. Nobody had launched yet, and the harbor still slept.</p><p>Kira counted lanterns until the numbers blurred into the tide.</p>',
+				'order' => 1,
+			),
+			array(
+				'slug'  => 'draft-wake',
+				'title' => 'Draft Wake',
+				'body'  => '<p>Morning broke in thin bands of pewter light. The draft of the hull whispered against the quay as they prepared to cast off.</p><p>Charts stayed rolled; the course was still a secret.</p>',
+				'order' => 2,
+			),
+		);
+
+		if ( $draft_parent_id > 0 ) {
+			foreach ( $draft_chapters as $chapter ) {
+				$chapter_id = self::upsert_post(
+					$chapter['slug'],
+					$chapter['title'],
+					$chapter['body'],
+					KH_Author_Suite_Short_Stories::POST_TYPE,
+					array(
+						'post_parent' => $draft_parent_id,
+						'post_status' => 'draft',
+					)
+				);
+				if ( $chapter_id > 0 ) {
+					wp_update_post(
+						array(
+							'ID'          => $chapter_id,
+							'menu_order'  => $chapter['order'],
+							'post_status' => 'draft',
+						)
+					);
+					update_post_meta( $chapter_id, KH_Author_Suite_Short_Stories::META_READING_TIME, 10 );
+				}
+			}
+		}
 	}
 
 	private static function assign_front_page(): void {
@@ -453,6 +506,8 @@ HTML;
 			'storySerialized'=> get_permalink( get_page_by_path( 'sphaira', OBJECT, KH_Author_Suite_Short_Stories::POST_TYPE ) ) ?: home_url( '/stories/sphaira/' ),
 			'storyChapter1'  => home_url( '/stories/sphaira/chapter-one/' ),
 			'storyChapter2'  => home_url( '/stories/sphaira/chapter-two/' ),
+			'storyDraftParent' => get_permalink( get_page_by_path( 'harbor-drafts', OBJECT, KH_Author_Suite_Short_Stories::POST_TYPE ) ) ?: home_url( '/stories/harbor-drafts/' ),
+			'storyDraftChapter1' => home_url( '/stories/harbor-drafts/draft-berth/' ),
 			'settings'       => admin_url( 'options-general.php?page=kh-author-suite' ),
 		);
 		$path = KH_AUTHOR_SUITE_DIR . 'playground/seed-urls.runtime.json';

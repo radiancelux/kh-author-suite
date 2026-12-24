@@ -441,14 +441,19 @@ class KH_Author_Suite_Short_Stories {
 	}
 
 	/**
-	 * Post statuses visible on the public site or in an editor preview.
+	 * Post statuses visible on the public site, in an editor preview, or in wp-admin.
+	 *
+	 * Public frontend queries stay publish-only. Editors who can edit the post also
+	 * see draft, pending, future, and private chapters while previewing or in admin
+	 * (e.g. All Short Stories Reading time column).
 	 *
 	 * @param int $context_post_id Post ID used for capability checks.
 	 * @return string[]
 	 */
 	public static function visible_chapter_statuses( int $context_post_id ): array {
 		$statuses = array( 'publish' );
-		if ( is_preview() && current_user_can( 'edit_post', $context_post_id ) ) {
+		$can_edit = current_user_can( 'edit_post', $context_post_id );
+		if ( $can_edit && ( is_preview() || is_admin() ) ) {
 			$statuses = array( 'publish', 'draft', 'pending', 'future', 'private' );
 		}
 		return $statuses;

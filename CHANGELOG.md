@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2
+
+- Count draft, pending, future, and private child chapters in the wp-admin All Short Stories Reading time column when the current user can edit the parent, so unpublished serialized stories show `X ch · Y min` instead of the parent intro estimate.
+- Keep public frontend chapter queries publish-only (except authorized previews).
+
 ## 1.1.1
 
 - Collapse child chapters by default on the All Short Stories admin list, with an accessible expand/collapse toggle, search/filter auto-expand, Quick Edit expansion, and bulk-action-safe collapsed checkboxes.

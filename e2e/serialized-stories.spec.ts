@@ -9,10 +9,16 @@ test.describe('serialized short stories', () => {
     hygiene.attach();
     await gotoPath(page, paths.storiesArchive);
 
-    await expect(page.locator('.kh-story-card')).toHaveCount(3);
+    await expect(page.locator('.kh-story-card')).toHaveCount(4);
     await expect(page.getByRole('link', { name: 'Sphaira' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Harbor Drafts' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Chapter One: Departure' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Draft Berth' })).toHaveCount(0);
     await expect(page.getByText(/3 chapters/i)).toBeVisible();
+    // Draft-only chapters must not inflate public archive chapter totals.
+    const harborCard = page.locator('.kh-story-card').filter({ hasText: 'Harbor Drafts' });
+    await expect(harborCard.locator('.kh-story-card-meta')).toContainText(/\d+ min read/);
+    await expect(harborCard.locator('.kh-story-card-meta')).not.toContainText(/chapter/i);
 
     await hygiene.runAxe();
     hygiene.assertNoRuntimeErrors();
@@ -54,5 +60,25 @@ test.describe('serialized short stories', () => {
 
     await hygiene.runAxe();
     hygiene.assertNoRuntimeErrors();
+  });
+
+  test('public frontend excludes draft chapters from TOC and direct URLs', async ({ page }) => {
+    const hygiene = new PageHygiene(page);
+    hygiene.attach();
+
+    await gotoPath(page, paths.storyDraftParent);
+    // Draft-only children → standalone view, not a TOC that lists unpublished chapters.
+    await expect(page.locator('.kh-story-toc')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Draft Berth' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Draft Wake' })).toHaveCount(0);
+    await expect(page.locator('.kh-ereader-chapter-select')).toHaveCount(0);
+    hygiene.assertNoRuntimeErrors();
+
+    // Intentional 404/403 for draft chapter URLs — skip hygiene console checks here.
+    const response = await page.goto(paths.storyDraftChapter1, { waitUntil: 'domcontentloaded' });
+    expect(response).not.toBeNull();
+    await expect(page.locator('.kh-ereader')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Draft Berth' })).toHaveCount(0);
+    expect([404, 403].includes(response!.status()) || page.url().includes('wp-login')).toBeTruthy();
   });
 });
