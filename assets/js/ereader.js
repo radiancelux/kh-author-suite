@@ -167,8 +167,17 @@
 				prefs.focus = !prefs.focus;
 			} else if (btn.classList.contains('kh-ereader-toolbar-collapse')) {
 				var collapsed = toolbar.classList.toggle('is-collapsed');
+				var glyph = btn.querySelector('.kh-ereader-collapse-glyph');
+				var srLabel = btn.querySelector('.screen-reader-text');
 				btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-				btn.textContent = collapsed ? '▾' : '▴';
+				if (glyph) {
+					glyph.textContent = collapsed ? '▾' : '▴';
+				}
+				if (srLabel) {
+					srLabel.textContent = collapsed
+						? (btn.getAttribute('data-label-expand') || 'Expand reading controls')
+						: (btn.getAttribute('data-label-collapse') || 'Collapse reading controls');
+				}
 				return;
 			} else if (btn.classList.contains('kh-ereader-resume-go')) {
 				var saved = readPosition(storyId);

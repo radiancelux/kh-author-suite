@@ -190,6 +190,10 @@ test.describe('feature interactions', () => {
     await gotoPath(page, paths.storySingle);
     await expect(page.locator('.kh-ereader')).toBeVisible();
     await expect(page.locator('.kh-ereader-toolbar')).toBeVisible();
+    const collapseControls = page.getByRole('button', { name: /Collapse reading controls/i });
+    await expect(collapseControls).toHaveCount(1);
+    await collapseControls.click();
+    await expect(page.getByRole('button', { name: /Expand reading controls/i })).toHaveCount(1);
     hygiene.assertNoRuntimeErrors();
   });
 });

@@ -58,7 +58,16 @@ while ( have_posts() ) :
 			</div>
 			<div class="kh-ereader-toolbar-group">
 				<button type="button" class="kh-ereader-btn kh-ereader-focus-toggle" data-kh-focus="1" aria-pressed="false"><?php echo esc_html__( 'Focus mode', 'kh-author-suite' ); ?></button>
-				<button type="button" class="kh-ereader-btn kh-ereader-toolbar-collapse" aria-expanded="true">▴<span class="screen-reader-text"><?php echo esc_html__( 'Collapse reading controls', 'kh-author-suite' ); ?></span></button>
+				<button
+					type="button"
+					class="kh-ereader-btn kh-ereader-toolbar-collapse"
+					aria-expanded="true"
+					data-label-collapse="<?php echo esc_attr__( 'Collapse reading controls', 'kh-author-suite' ); ?>"
+					data-label-expand="<?php echo esc_attr__( 'Expand reading controls', 'kh-author-suite' ); ?>"
+				>
+					<span class="kh-ereader-collapse-glyph" aria-hidden="true">▴</span>
+					<span class="screen-reader-text"><?php echo esc_html__( 'Collapse reading controls', 'kh-author-suite' ); ?></span>
+				</button>
 			</div>
 		</div>
 
