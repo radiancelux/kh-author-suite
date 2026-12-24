@@ -79,6 +79,8 @@ You do not need to rewrite those pages to use shortcodes.
 
 Raw `.kh-book-stage` HTML from the original site continues to work with the same CSS.
 
+Click a cover to flip it. Click the same cover again, click outside the book, or press Escape to return to the front. Opening another book closes the one that was already flipped.
+
 ## Gutenberg block: 3D Book Cover
 
 In the block editor, insert **3D Book Cover** (`kh-author-suite/book-3d`). No npm build is required.
@@ -171,6 +173,7 @@ php tests/run.php
 node --check assets/js/review-carousel.js
 node --check assets/js/ereader.js
 node --check assets/js/book-3d-block.js
+node --check assets/js/book-covers.js
 bash scripts/build-zip.sh
 ```
 

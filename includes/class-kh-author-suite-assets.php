@@ -36,6 +36,30 @@ class KH_Author_Suite_Assets {
 	 */
 	public function hooks(): void {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue' ) );
+		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor_books' ) );
+	}
+
+	/**
+	 * Load the book-cover interaction script in the block editor preview.
+	 */
+	public function enqueue_editor_books(): void {
+		if ( ! KH_Author_Suite_Settings::instance()->enabled( 'enable_book_covers' ) ) {
+			return;
+		}
+		$this->enqueue_book_script();
+	}
+
+	/**
+	 * Enqueue the shared 3D book interaction script.
+	 */
+	private function enqueue_book_script(): void {
+		wp_enqueue_script(
+			'kh-author-suite-book-covers',
+			KH_AUTHOR_SUITE_URL . 'assets/js/book-covers.js',
+			array(),
+			KH_Author_Suite_Helpers::asset_version( 'assets/js/book-covers.js' ),
+			true
+		);
 	}
 
 	/**
@@ -70,6 +94,7 @@ class KH_Author_Suite_Assets {
 				array( 'kh-author-suite-book-covers' ),
 				KH_Author_Suite_Helpers::asset_version( 'assets/css/book-3d-block.css' )
 			);
+			$this->enqueue_book_script();
 		}
 
 		if ( $settings->enabled( 'enable_review_carousel' ) ) {
