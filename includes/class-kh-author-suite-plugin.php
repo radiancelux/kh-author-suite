@@ -65,6 +65,7 @@ class KH_Author_Suite_Plugin {
 
 		if ( $settings->enabled( 'enable_book_covers' ) ) {
 			KH_Author_Suite_Book_Covers::instance()->hooks();
+			KH_Author_Suite_Book_Block::instance()->hooks();
 		}
 
 		if ( $settings->enabled( 'enable_review_carousel' ) ) {

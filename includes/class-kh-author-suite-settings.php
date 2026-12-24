@@ -245,7 +245,7 @@ class KH_Author_Suite_Settings {
 									<input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[enable_book_covers]" value="1" <?php checked( (int) $settings['enable_book_covers'], 1 ); ?> />
 									<?php echo esc_html__( '3D Interactive Book Covers', 'kh-author-suite' ); ?>
 								</label>
-								<p class="description"><?php echo esc_html__( 'Hover-to-spine and click-to-flip covers. Supports existing .kh-book-stage markup and the [kh_book_cover] shortcode.', 'kh-author-suite' ); ?></p>
+								<p class="description"><?php echo esc_html__( 'Hover-to-spine and click-to-flip covers. Supports existing .kh-book-stage markup, the [kh_book_cover] shortcode, and the 3D Book Cover block.', 'kh-author-suite' ); ?></p>
 
 								<label>
 									<input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[enable_review_carousel]" value="1" <?php checked( (int) $settings['enable_review_carousel'], 1 ); ?> />
@@ -303,6 +303,7 @@ class KH_Author_Suite_Settings {
 				<p><?php echo esc_html__( 'If this site currently loads dark Blocksy CSS, 3D book covers, or the review carousel from Additional CSS or a synced pattern, enable the matching modules here, then remove the old inline CSS and script so rules are not applied twice.', 'kh-author-suite' ); ?></p>
 				<h2><?php echo esc_html__( 'Shortcodes', 'kh-author-suite' ); ?></h2>
 				<p><code>[kh_book_cover front="…" spine="…" back="…" title="…" alt="…" url="…" button_label="…" id="…"]</code></p>
+				<p><?php echo esc_html__( 'Or insert the 3D Book Cover block and choose one Amazon KDP paperback full-wrap image.', 'kh-author-suite' ); ?></p>
 				<p><code>[kh_review_carousel][kh_review stars="5" title="…" attr="— Reader, Amazon"]Review text[/kh_review][/kh_review_carousel]</code></p>
 			</div>
 		</div>

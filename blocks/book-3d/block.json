@@ -1,0 +1,40 @@
+{
+  "apiVersion": 3,
+  "name": "kh-author-suite/book-3d",
+  "title": "3D Book Cover",
+  "category": "media",
+  "icon": "book",
+  "description": "Show an Amazon KDP paperback full-wrap cover as an interactive 3D book with hover spine and click-to-flip back cover.",
+  "keywords": [ "kdp", "book", "cover", "paperback", "3d" ],
+  "textdomain": "kh-author-suite",
+  "supports": {
+    "html": false,
+    "align": [ "wide", "full" ]
+  },
+  "attributes": {
+    "mode": { "type": "string", "default": "wrap" },
+    "wrapId": { "type": "number", "default": 0 },
+    "wrapUrl": { "type": "string", "default": "" },
+    "wrapAlt": { "type": "string", "default": "" },
+    "wrapWidth": { "type": "number", "default": 0 },
+    "wrapHeight": { "type": "number", "default": 0 },
+    "frontId": { "type": "number", "default": 0 },
+    "frontUrl": { "type": "string", "default": "" },
+    "spineUrl": { "type": "string", "default": "" },
+    "backUrl": { "type": "string", "default": "" },
+    "title": { "type": "string", "default": "" },
+    "ctaUrl": { "type": "string", "default": "" },
+    "ctaLabel": { "type": "string", "default": "" },
+    "detailsUrl": { "type": "string", "default": "" },
+    "detailsLabel": { "type": "string", "default": "" },
+    "trimPreset": { "type": "string", "default": "6x9" },
+    "trimWidth": { "type": "number", "default": 6 },
+    "trimHeight": { "type": "number", "default": 9 },
+    "pageCount": { "type": "number", "default": 0 },
+    "paperType": { "type": "string", "default": "cream" },
+    "sliceMode": { "type": "string", "default": "kdp" },
+    "spinePercent": { "type": "number", "default": 6 },
+    "bleedPercent": { "type": "number", "default": 1 },
+    "flipId": { "type": "string", "default": "" }
+  }
+}

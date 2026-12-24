@@ -24,6 +24,7 @@ copy_item "README.md"
 copy_item "includes"
 copy_item "assets"
 copy_item "templates"
+copy_item "blocks"
 copy_item "languages"
 
 # Drop editor leftovers if any slipped in.

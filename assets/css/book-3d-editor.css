@@ -1,0 +1,73 @@
+/**
+ * KH Author Suite — 3D book block editor chrome.
+ */
+
+.kh-book-3d-editor {
+	display: flow-root;
+	padding: 28px 8px 20px;
+	min-height: 500px;
+}
+
+.kh-book-3d-editor .kh-book-stage {
+	--book-h: 320px;
+	position: relative;
+	height: calc(320px + 26px);
+	margin: 8px auto 16px;
+}
+
+.kh-book-3d-editor .kh-3d-book {
+	--book-h: 320px;
+}
+
+.kh-book-3d-placeholder {
+	border: 1px dashed #8c8f94;
+	border-radius: 8px;
+	padding: 28px 18px;
+	text-align: center;
+	background: #f6f7f7;
+}
+
+.kh-kdp-wrap-preview {
+	position: relative;
+	margin: 16px auto 8px;
+	max-width: 100%;
+	background: #111;
+	line-height: 0;
+}
+
+.kh-kdp-wrap-preview img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.kh-kdp-slice {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	box-sizing: border-box;
+	border: 1px solid rgba(255, 255, 255, 0.7);
+	pointer-events: none;
+}
+
+.kh-kdp-slice span {
+	position: absolute;
+	left: 4px;
+	top: 4px;
+	padding: 1px 5px;
+	border-radius: 3px;
+	background: rgba(0, 0, 0, 0.65);
+	color: #fff;
+	font-size: 10px;
+	line-height: 1.4;
+}
+
+.kh-kdp-slice-back { background: rgba(201, 59, 59, 0.18); }
+.kh-kdp-slice-spine { background: rgba(229, 184, 75, 0.28); }
+.kh-kdp-slice-front { background: rgba(80, 160, 255, 0.18); }
+
+.kh-kdp-geo-readout {
+	margin: 8px 0 0;
+	font-size: 12px;
+	color: #50575e;
+}

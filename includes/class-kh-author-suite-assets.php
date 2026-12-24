@@ -64,6 +64,12 @@ class KH_Author_Suite_Assets {
 				array(),
 				KH_Author_Suite_Helpers::asset_version( 'assets/css/book-covers-3d.css' )
 			);
+			wp_enqueue_style(
+				'kh-author-suite-book-3d',
+				KH_AUTHOR_SUITE_URL . 'assets/css/book-3d-block.css',
+				array( 'kh-author-suite-book-covers' ),
+				KH_Author_Suite_Helpers::asset_version( 'assets/css/book-3d-block.css' )
+			);
 		}
 
 		if ( $settings->enabled( 'enable_review_carousel' ) ) {

@@ -11,7 +11,7 @@ Open-source WordPress plugin for author sites. It packages the dark-mode Blocksy
 | Module | What it does |
 | --- | --- |
 | Dark-Mode Blocksy & Sticky Header | Site-wide dark palette, sticky translucent header, forms, blog cards, and footer colors |
-| 3D Interactive Book Covers | Hover reveals the spine; click or tap flips to the back cover, with the enlarged desktop/mobile zoom from the live site |
+| 3D Interactive Book Covers | Hover reveals the spine; click or tap flips to the back cover. Includes the 3D Book Cover block for one Amazon KDP full-wrap file |
 | Reader Review Carousel | Horizontal slide transitions, borderless side arrows, pause on hover, resume after a manual click, and a See more toggle only when a review actually overflows |
 | Short Story E-Reader | `kh_short_story` posts with a distraction-friendly reading view, themes, type controls, progress, and resume |
 
@@ -79,6 +79,36 @@ You do not need to rewrite those pages to use shortcodes.
 
 Raw `.kh-book-stage` HTML from the original site continues to work with the same CSS.
 
+## Gutenberg block: 3D Book Cover
+
+In the block editor, insert **3D Book Cover** (`kh-author-suite/book-3d`). No npm build is required.
+
+### One KDP paperback full-wrap file
+
+Most indie authors already have the Amazon KDP wrap: back cover on the left, spine in the center, front cover on the right, with a 0.125" bleed around the outside.
+
+1. Insert the **3D Book Cover** block.
+2. Click **Select KDP full-wrap cover** and choose that single PNG or JPG from the Media Library.
+3. Pick the trim size: `5" × 8"`, `5.25" × 8"`, `5.5" × 8.5"`, `6" × 9"`, or Custom.
+4. Optionally enter page count and paper type:
+   - White: `0.002252"` per page
+   - Cream: `0.0025"` per page
+   - Color: `0.002347"` per page
+5. The editor shows a live wrap preview with Back / Spine / Front guides, plus the 3D book.
+6. If the slices are slightly off, turn on **Fine-tune slices manually** and adjust **Spine width %** and **Bleed trim %**.
+
+On the public page the block renders the same hover-spine and click-to-flip back cover as the rest of the plugin. The wrap is cropped with CSS only, so it works on ordinary WordPress hosts.
+
+### Separate images
+
+Turn on **Use separate front / spine / back images** if those files are already cropped.
+
+### Sidebar fields
+
+- Book title
+- Amazon / CTA URL and CTA label
+- Book Details URL and label
+
 ### Reader review carousel
 
 ```
@@ -140,6 +170,7 @@ Use **Order** (page attributes) to control previous/next sequence. If Order is u
 php tests/run.php
 node --check assets/js/review-carousel.js
 node --check assets/js/ereader.js
+node --check assets/js/book-3d-block.js
 bash scripts/build-zip.sh
 ```
 
@@ -160,7 +191,7 @@ This first release does not bundle screenshot binaries. On a Blocksy site with t
 
 These are not in 1.0.0, but they fit the same author-site toolkit:
 
-- A Gutenberg block for the 3D cover and the review carousel, wrapping the existing shortcodes
+- A Gutenberg block for the review carousel
 - Optional series taxonomy for short stories, with archive filters
 - EPUB / print stylesheet export for a finished story
 - Per-book “look inside” excerpts using the same e-reader chrome

@@ -84,6 +84,7 @@ if ( ! function_exists( 'sanitize_title' ) ) {
 }
 
 require_once $root . '/includes/class-kh-author-suite-helpers.php';
+require_once $root . '/includes/class-kh-author-suite-kdp.php';
 
 $words = KH_Author_Suite_Helpers::word_count( '<p>One two three four.</p>' );
 if ( 4 !== $words ) {
@@ -122,6 +123,46 @@ if ( 'stories' !== KH_Author_Suite_Helpers::sanitize_slug( '' ) ) {
 	kh_fail( 'sanitize_slug normalization' );
 } else {
 	kh_pass( 'sanitize_slug' );
+}
+
+$spine = KH_Author_Suite_KDP::spine_from_pages( 300, 'cream' );
+if ( abs( $spine - 0.75 ) > 0.0001 ) {
+	kh_fail( 'cream spine for 300 pages expected 0.75, got ' . $spine );
+} else {
+	kh_pass( 'KDP cream spine width' );
+}
+
+$geo = KH_Author_Suite_KDP::geometry(
+	array(
+		'trimPreset' => '6x9',
+		'pageCount'  => 300,
+		'paperType'  => 'cream',
+		'sliceMode'  => 'kdp',
+	)
+);
+$expected_w = 0.125 + 6 + 0.75 + 6 + 0.125;
+if ( abs( (float) $geo['full_w'] - $expected_w ) > 0.001 ) {
+	kh_fail( '6x9 wrap width expected ' . $expected_w . ', got ' . $geo['full_w'] );
+} elseif ( abs( (float) $geo['front_x'] - ( 0.125 + 6 + 0.75 ) ) > 0.001 ) {
+	kh_fail( 'front slice start is wrong' );
+} else {
+	kh_pass( 'KDP 6x9 wrap geometry' );
+}
+
+$measured = KH_Author_Suite_KDP::geometry(
+	array(
+		'trimPreset' => '6x9',
+		'pageCount'  => 300,
+		'paperType'  => 'cream',
+		'sliceMode'  => 'kdp',
+		'wrapWidth'  => 1300,
+		'wrapHeight' => 925,
+	)
+);
+if ( (float) $measured['spine'] <= 1 ) {
+	kh_fail( 'measured wrap spine should be positive' );
+} else {
+	kh_pass( 'KDP wrap measured from image size' );
 }
 
 // --- CSS brace balance ---
