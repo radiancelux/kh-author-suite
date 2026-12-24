@@ -106,6 +106,76 @@ class KH_Author_Suite_Short_Stories {
 		add_filter( 'get_the_excerpt', array( $this, 'filter_excerpt' ), 10, 2 );
 		add_filter( 'manage_' . self::POST_TYPE . '_posts_columns', array( $this, 'columns' ) );
 		add_action( 'manage_' . self::POST_TYPE . '_posts_custom_column', array( $this, 'column_content' ), 10, 2 );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_list' ) );
+		add_filter( 'post_class', array( $this, 'admin_list_post_class' ), 10, 3 );
+	}
+
+	/**
+	 * Collapsible chapter accordion assets for All Short Stories only.
+	 *
+	 * @param string $hook Current admin page hook.
+	 */
+	public function enqueue_admin_list( string $hook ): void {
+		if ( 'edit.php' !== $hook ) {
+			return;
+		}
+
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || self::POST_TYPE !== $screen->post_type ) {
+			return;
+		}
+
+		wp_enqueue_style(
+			'kh-author-suite-admin-short-stories',
+			KH_AUTHOR_SUITE_URL . 'assets/css/admin-short-stories.css',
+			array(),
+			KH_Author_Suite_Helpers::asset_version( 'assets/css/admin-short-stories.css' )
+		);
+
+		wp_enqueue_script(
+			'kh-author-suite-admin-short-stories',
+			KH_AUTHOR_SUITE_URL . 'assets/js/admin-short-stories.js',
+			array(),
+			KH_Author_Suite_Helpers::asset_version( 'assets/js/admin-short-stories.js' ),
+			true
+		);
+	}
+
+	/**
+	 * Mark parent/child relationships on admin list rows (works when hierarchy display is flat).
+	 *
+	 * @param string[]     $classes   Post classes.
+	 * @param string|string[] $css_class Additional classes from the caller.
+	 * @param int          $post_id   Post ID.
+	 * @return string[]
+	 */
+	public function admin_list_post_class( array $classes, $css_class = '', int $post_id = 0 ): array {
+		if ( ! is_admin() || $post_id <= 0 ) {
+			return $classes;
+		}
+
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || self::POST_TYPE !== $screen->post_type ) {
+			return $classes;
+		}
+
+		$post = get_post( $post_id );
+		if ( ! $post instanceof WP_Post || self::POST_TYPE !== $post->post_type ) {
+			return $classes;
+		}
+
+		$parent_id = (int) $post->post_parent;
+		if ( $parent_id > 0 ) {
+			$classes[] = 'kh-chapter-child';
+			$classes[] = 'kh-child-of-' . $parent_id;
+			return $classes;
+		}
+
+		if ( self::has_child_chapters( $post_id ) ) {
+			$classes[] = 'kh-chapter-parent';
+		}
+
+		return $classes;
 	}
 
 	/**
@@ -543,11 +613,27 @@ class KH_Author_Suite_Short_Stories {
 			echo esc_html( (string) get_post_meta( $post_id, self::META_SERIES, true ) );
 		}
 		if ( 'kh_reading' === $column ) {
+			if ( (int) $post->post_parent <= 0 && self::has_child_chapters( (int) $post->ID ) ) {
+				$summary = self::serialized_reading_summary( $post );
+				if ( $summary['count'] > 0 ) {
+					echo esc_html(
+						sprintf(
+							/* translators: 1: chapter count, 2: total minutes */
+							_n( '%1$d ch · %2$d min', '%1$d ch · %2$d min', $summary['count'], 'kh-author-suite' ),
+							$summary['count'],
+							$summary['minutes']
+						)
+					);
+					return;
+				}
+			}
+
+			$minutes = self::reading_minutes( $post );
 			echo esc_html(
 				sprintf(
 					/* translators: %d: minutes */
-					_n( '%d min', '%d min', self::reading_minutes( $post ), 'kh-author-suite' ),
-					self::reading_minutes( $post )
+					_n( '%d min', '%d min', $minutes, 'kh-author-suite' ),
+					$minutes
 				)
 			);
 		}

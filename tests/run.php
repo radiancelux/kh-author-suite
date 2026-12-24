@@ -48,7 +48,7 @@ if ( 0 === $failures ) {
 $main = file_get_contents( $root . '/kh-author-suite.php' );
 $required_headers = array(
 	'Plugin Name:       KH Author Suite',
-	'Version:           1.1.0',
+	'Version:           1.1.1',
 	'Requires at least: 6.5',
 	'Requires PHP:      8.2',
 	'License:           GPL-2.0-or-later',
@@ -141,8 +141,34 @@ if ( ! is_string( $short_stories_src ) || ! str_contains( $short_stories_src, "'
 	kh_fail( 'kh_short_story should be hierarchical' );
 } elseif ( ! str_contains( $short_stories_src, "'hierarchical' => true" ) ) {
 	kh_fail( 'kh_short_story rewrite should be hierarchical' );
+} elseif ( ! str_contains( $short_stories_src, 'enqueue_admin_list' ) ) {
+	kh_fail( 'short stories should enqueue admin list accordion assets' );
+} elseif ( ! str_contains( $short_stories_src, '%1$d ch · %2$d min' ) ) {
+	kh_fail( 'admin reading column should show combined chapter totals' );
 } else {
 	kh_pass( 'hierarchical short story CPT' );
+}
+
+$admin_accordion_js  = $root . '/assets/js/admin-short-stories.js';
+$admin_accordion_css = $root . '/assets/css/admin-short-stories.css';
+if ( ! is_readable( $admin_accordion_js ) || ! is_readable( $admin_accordion_css ) ) {
+	kh_fail( 'admin short stories accordion assets missing' );
+} else {
+	kh_pass( 'admin short stories accordion assets' );
+}
+
+$a11y_css = file_get_contents( $root . '/assets/css/accessibility.css' );
+if ( ! is_string( $a11y_css ) || ! str_contains( $a11y_css, '#footer-menu .ct-menu-link' ) ) {
+	kh_fail( 'accessibility CSS should underline footer menu links' );
+} else {
+	kh_pass( 'footer menu underline coverage' );
+}
+
+$review_carousel_src = file_get_contents( $root . '/includes/class-kh-author-suite-review-carousel.php' );
+if ( ! is_string( $review_carousel_src ) || ! str_contains( $review_carousel_src, 'aria-label' ) || ! str_contains( $review_carousel_src, 'kh-review-more-toggle' ) ) {
+	kh_fail( 'review more checkbox should expose an accessible name' );
+} else {
+	kh_pass( 'review more checkbox accessible name' );
 }
 
 $assets_src = file_get_contents( $root . '/includes/class-kh-author-suite-assets.php' );

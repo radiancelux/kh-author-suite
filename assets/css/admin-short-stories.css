@@ -1,0 +1,53 @@
+/**
+ * KH Author Suite — All Short Stories chapter accordion (wp-admin list table).
+ */
+
+#the-list tr.kh-chapter-row--collapsed {
+	display: none !important;
+}
+
+#the-list .kh-chapter-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35em;
+	margin: 0 0.5em 0.15em 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #2271b1;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.4;
+	cursor: pointer;
+	vertical-align: baseline;
+}
+
+#the-list .kh-chapter-toggle:hover,
+#the-list .kh-chapter-toggle:focus-visible {
+	color: #135e96;
+	text-decoration: underline;
+}
+
+#the-list .kh-chapter-toggle:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+
+#the-list .kh-chapter-toggle-icon {
+	display: inline-block;
+	min-width: 0.85em;
+	font-size: 11px;
+	line-height: 1;
+}
+
+#the-list .kh-chapter-toggle-count {
+	font-weight: 600;
+}
+
+#the-list tr.kh-chapter-parent--collapsed .kh-chapter-toggle-icon {
+	transform: none;
+}
+
+#the-list tr.kh-chapter-child .row-title {
+	font-weight: 400;
+}

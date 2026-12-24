@@ -279,14 +279,19 @@ class KH_Author_Suite_Review_Carousel {
 				<p class="kh-review-title"><?php echo esc_html( $review['title'] ); ?></p>
 			<?php endif; ?>
 			<?php if ( ! $this->pull_quotes ) : ?>
-				<input type="checkbox" class="kh-review-more-toggle" id="<?php echo esc_attr( $more_id ); ?>" />
+				<input
+					type="checkbox"
+					class="kh-review-more-toggle"
+					id="<?php echo esc_attr( $more_id ); ?>"
+					aria-label="<?php echo esc_attr__( 'See more', 'kh-author-suite' ); ?>"
+				/>
 			<?php endif; ?>
 			<blockquote class="kh-review-quote">
 				<?php echo $review['quote']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized when collected. ?>
 			</blockquote>
 			<?php if ( ! $this->pull_quotes ) : ?>
 				<label class="kh-review-more-btn" for="<?php echo esc_attr( $more_id ); ?>">
-					<span class="screen-reader-text"><?php echo esc_html__( 'Toggle full review text', 'kh-author-suite' ); ?></span>
+					<span class="screen-reader-text"><?php echo esc_html__( 'See more', 'kh-author-suite' ); ?></span>
 				</label>
 			<?php endif; ?>
 			<?php if ( '' !== $review['attr'] ) : ?>
