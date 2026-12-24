@@ -14,6 +14,7 @@ export default async function globalSetup(): Promise<void> {
         bookRes.ok &&
         heroRes.ok &&
         bookHtml.includes('kh-flip-toggle') &&
+        bookHtml.includes('kh-book-stage') &&
         heroHtml.includes('Hero Demo Post') &&
         !heroHtml.includes('itemprop="headline">KH Demo Home')
       ) {

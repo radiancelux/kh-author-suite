@@ -32,7 +32,7 @@ child = spawn(bin, args, {
   env: { ...process.env },
 });
 
-const readyPatterns = [/listening/i, /started/i, /available at/i, /http:\/\//i];
+const readyPatterns = [/Finished running the blueprint/i, /WordPress is running on/i];
 let announced = false;
 
 function onData(chunk) {

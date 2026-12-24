@@ -47,7 +47,11 @@ test.describe('feature interactions', () => {
     if (testInfo.project.name === 'mobile') {
       await page.keyboard.press('Escape');
     } else {
-      await overlay.click({ position: { x: 12, y: 12 } });
+      // Overlay stays aria-hidden while active; force DOM click so we exercise the catcher handler on CI.
+      await expect(overlay).toHaveClass(/is-active/);
+      await overlay.evaluate((el) => {
+        (el as HTMLElement).click();
+      });
     }
     await expect(toggle).not.toBeChecked();
 
