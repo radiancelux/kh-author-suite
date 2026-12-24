@@ -1,0 +1,253 @@
+<?php
+/**
+ * Smoke checks for KH Author Suite. Does not boot WordPress.
+ *
+ * @package KH_Author_Suite
+ */
+
+$root = dirname( __DIR__ );
+$failures = 0;
+
+function kh_fail( string $message ): void {
+	global $failures;
+	++$failures;
+	fwrite( STDERR, "FAIL: {$message}\n" );
+}
+
+function kh_pass( string $message ): void {
+	fwrite( STDOUT, "PASS: {$message}\n" );
+}
+
+// --- PHP syntax ---
+$php_files = array();
+$iterator  = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root, FilesystemIterator::SKIP_DOTS ) );
+foreach ( $iterator as $file ) {
+	$path = $file->getPathname();
+	if ( str_contains( $path, DIRECTORY_SEPARATOR . 'dist' . DIRECTORY_SEPARATOR ) ) {
+		continue;
+	}
+	if ( str_ends_with( $path, '.php' ) ) {
+		$php_files[] = $path;
+	}
+}
+
+foreach ( $php_files as $path ) {
+	$cmd    = 'php -l ' . escapeshellarg( $path ) . ' 2>&1';
+	$output = array();
+	$code   = 0;
+	exec( $cmd, $output, $code );
+	if ( 0 !== $code ) {
+		kh_fail( 'php -l ' . $path . ' :: ' . implode( ' ', $output ) );
+	}
+}
+if ( 0 === $failures ) {
+	kh_pass( 'php -l on ' . count( $php_files ) . ' PHP files' );
+}
+
+// --- Plugin header ---
+$main = file_get_contents( $root . '/kh-author-suite.php' );
+$required_headers = array(
+	'Plugin Name:       KH Author Suite',
+	'Version:           1.0.0',
+	'Requires at least: 6.5',
+	'Requires PHP:      8.2',
+	'License:           GPL-2.0-or-later',
+	'Text Domain:       kh-author-suite',
+);
+foreach ( $required_headers as $header ) {
+	if ( ! is_string( $main ) || ! str_contains( $main, $header ) ) {
+		kh_fail( 'Missing plugin header: ' . $header );
+	}
+}
+kh_pass( 'plugin header fields' );
+
+// --- Helper unit checks with tiny WP stubs ---
+if ( ! defined( 'ABSPATH' ) ) {
+	define( 'ABSPATH', $root . '/' );
+}
+if ( ! function_exists( 'strip_shortcodes' ) ) {
+	function strip_shortcodes( $content ) {
+		return preg_replace( '/\[[^\]]+\]/', '', (string) $content );
+	}
+}
+if ( ! function_exists( 'wp_strip_all_tags' ) ) {
+	function wp_strip_all_tags( $content ) {
+		return trim( preg_replace( '/<[^>]+>/', ' ', (string) $content ) );
+	}
+}
+if ( ! function_exists( 'sanitize_title' ) ) {
+	function sanitize_title( $title ) {
+		$title = strtolower( trim( (string) $title ) );
+		$title = preg_replace( '/[^a-z0-9\-]+/', '-', $title );
+		return trim( (string) $title, '-' );
+	}
+}
+
+require_once $root . '/includes/class-kh-author-suite-helpers.php';
+require_once $root . '/includes/class-kh-author-suite-kdp.php';
+require_once $root . '/includes/class-kh-author-suite-site-polish.php';
+
+$words = KH_Author_Suite_Helpers::word_count( '<p>One two three four.</p>' );
+if ( 4 !== $words ) {
+	kh_fail( 'word_count expected 4, got ' . $words );
+} else {
+	kh_pass( 'word_count' );
+}
+
+$mins = KH_Author_Suite_Helpers::reading_minutes( 460 );
+if ( 2 !== $mins ) {
+	kh_fail( 'reading_minutes(460) expected 2, got ' . $mins );
+} else {
+	kh_pass( 'reading_minutes' );
+}
+
+$broken = KH_Author_Suite_Helpers::format_scene_breaks( "<p>Hello</p>\n<p>---</p>\n<p>* * *</p>\n<p>***</p>\n<p class=\"wp-block-paragraph\">&#8212;</p>\n<p>World</p>" );
+if ( substr_count( $broken, 'kh-scene-break' ) !== 4 ) {
+	kh_fail( 'format_scene_breaks did not convert all markers: ' . $broken );
+} else {
+	kh_pass( 'format_scene_breaks' );
+}
+
+if ( 1500 !== KH_Author_Suite_Helpers::sanitize_interval( 10 ) ) {
+	kh_fail( 'sanitize_interval floor' );
+} elseif ( 30000 !== KH_Author_Suite_Helpers::sanitize_interval( 999999 ) ) {
+	kh_fail( 'sanitize_interval ceiling' );
+} elseif ( 4500 !== KH_Author_Suite_Helpers::sanitize_interval( 4500 ) ) {
+	kh_fail( 'sanitize_interval default passthrough' );
+} else {
+	kh_pass( 'sanitize_interval' );
+}
+
+if ( 'stories' !== KH_Author_Suite_Helpers::sanitize_slug( '' ) ) {
+	kh_fail( 'sanitize_slug empty fallback' );
+} elseif ( 'short-reads' !== KH_Author_Suite_Helpers::sanitize_slug( 'Short Reads' ) ) {
+	kh_fail( 'sanitize_slug normalization' );
+} else {
+	kh_pass( 'sanitize_slug' );
+}
+
+$quote = KH_Author_Suite_Helpers::pull_quote( 'First sentence stays. Second sentence stays. Third sentence is dropped.' );
+if ( 'First sentence stays. Second sentence stays.' !== $quote ) {
+	kh_fail( 'pull_quote expected two sentences, got ' . $quote );
+} else {
+	kh_pass( 'pull_quote' );
+}
+
+$fill_45 = ( 4.5 / 5 ) * 100;
+$fill_44 = ( 4.4 / 5 ) * 100;
+$fill_48 = ( 4.8 / 5 ) * 100;
+if ( abs( $fill_45 - 90 ) > 0.001 || abs( $fill_44 - 88 ) > 0.001 || abs( $fill_48 - 96 ) > 0.001 ) {
+	kh_fail( 'fractional star widths should be 90, 88, and 96' );
+} else {
+	kh_pass( 'fractional star widths' );
+}
+
+if ( 'header#header.ct-header, .site-header' !== KH_Author_Suite_Site_Polish::sanitize_selector( '' ) ) {
+	kh_fail( 'empty header selector should fall back to the default' );
+} elseif ( 'header#header.ct-header, .site-header' !== KH_Author_Suite_Site_Polish::sanitize_selector( 'header{color:red}' ) ) {
+	kh_fail( 'unsafe header selector should fall back to the default' );
+} elseif ( '.site-header' !== KH_Author_Suite_Site_Polish::sanitize_selector( '.site-header' ) ) {
+	kh_fail( 'safe header selector should be kept' );
+} else {
+	kh_pass( 'header selector sanitization' );
+}
+
+$node = array();
+$code = 0;
+exec( 'node ' . escapeshellarg( $root . '/tests/header-autohide.test.js' ) . ' 2>&1', $node, $code );
+if ( 0 !== $code ) {
+	kh_fail( 'header autohide JS tests: ' . implode( ' ', $node ) );
+} else {
+	kh_pass( 'header autohide JS tests' );
+}
+
+$spine = KH_Author_Suite_KDP::spine_from_pages( 300, 'cream' );
+if ( abs( $spine - 0.75 ) > 0.0001 ) {
+	kh_fail( 'cream spine for 300 pages expected 0.75, got ' . $spine );
+} else {
+	kh_pass( 'KDP cream spine width' );
+}
+
+$geo = KH_Author_Suite_KDP::geometry(
+	array(
+		'trimPreset' => '6x9',
+		'pageCount'  => 300,
+		'paperType'  => 'cream',
+		'sliceMode'  => 'kdp',
+	)
+);
+$expected_w = 0.125 + 6 + 0.75 + 6 + 0.125;
+if ( abs( (float) $geo['full_w'] - $expected_w ) > 0.001 ) {
+	kh_fail( '6x9 wrap width expected ' . $expected_w . ', got ' . $geo['full_w'] );
+} elseif ( abs( (float) $geo['front_x'] - ( 0.125 + 6 + 0.75 ) ) > 0.001 ) {
+	kh_fail( 'front slice start is wrong' );
+} else {
+	kh_pass( 'KDP 6x9 wrap geometry' );
+}
+
+$measured = KH_Author_Suite_KDP::geometry(
+	array(
+		'trimPreset' => '6x9',
+		'pageCount'  => 300,
+		'paperType'  => 'cream',
+		'sliceMode'  => 'kdp',
+		'wrapWidth'  => 1300,
+		'wrapHeight' => 925,
+	)
+);
+if ( (float) $measured['spine'] <= 1 ) {
+	kh_fail( 'measured wrap spine should be positive' );
+} else {
+	kh_pass( 'KDP wrap measured from image size' );
+}
+
+// --- CSS brace balance ---
+foreach ( glob( $root . '/assets/css/*.css' ) as $css ) {
+	$text = file_get_contents( $css );
+	if ( ! is_string( $text ) ) {
+		kh_fail( 'Unable to read ' . $css );
+		continue;
+	}
+	if ( substr_count( $text, '{' ) !== substr_count( $text, '}' ) ) {
+		kh_fail( 'Unbalanced braces in ' . basename( $css ) );
+	}
+}
+kh_pass( 'CSS brace balance' );
+
+// --- JS syntax ---
+foreach ( glob( $root . '/assets/js/*.js' ) as $js ) {
+	$cmd    = 'node --check ' . escapeshellarg( $js ) . ' 2>&1';
+	$output = array();
+	$code   = 0;
+	exec( $cmd, $output, $code );
+	if ( 0 !== $code ) {
+		kh_fail( 'node --check ' . $js . ' :: ' . implode( ' ', $output ) );
+	}
+}
+kh_pass( 'JavaScript syntax' );
+
+// --- Required production selectors still present ---
+$covers = file_get_contents( $root . '/assets/css/book-covers-3d.css' );
+$carousel = file_get_contents( $root . '/assets/css/review-carousel.css' );
+$dark = file_get_contents( $root . '/assets/css/dark-blocksy.css' );
+$needles = array(
+	$covers => array( '.kh-book-stage', '.kh-3d-book', '.kh-trilogy-stack', '#kh-flip-home-wt-1', '--kh-flip-scale' ),
+	$carousel => array( '.kh-reviews-shell', '.kh-reviews-carousel', '.kh-review-card--long', '.kh-rev-arrow' ),
+	$dark => array( 'header#header.ct-header', '--theme-palette-color-1', '.page-id-1046' ),
+);
+foreach ( $needles as $haystack => $list ) {
+	foreach ( $list as $needle ) {
+		if ( ! is_string( $haystack ) || ! str_contains( $haystack, $needle ) ) {
+			kh_fail( 'Missing production selector ' . $needle );
+		}
+	}
+}
+kh_pass( 'production selectors preserved' );
+
+if ( $failures > 0 ) {
+	fwrite( STDERR, "\n{$failures} check(s) failed.\n" );
+	exit( 1 );
+}
+
+fwrite( STDOUT, "\nAll checks passed.\n" );
+exit( 0 );

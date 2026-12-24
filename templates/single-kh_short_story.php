@@ -1,0 +1,151 @@
+<?php
+/**
+ * Single short story template with the in-browser e-reader.
+ *
+ * Calls get_header() / get_footer() so Blocksy (and other themes) keep their chrome.
+ * Focus mode hides that chrome with CSS.
+ *
+ * @package KH_Author_Suite
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+get_header();
+
+while ( have_posts() ) :
+	the_post();
+
+	$post_id     = get_the_ID();
+	$series      = (string) get_post_meta( $post_id, KH_Author_Suite_Short_Stories::META_SERIES, true );
+	$subtitle    = (string) get_post_meta( $post_id, KH_Author_Suite_Short_Stories::META_SUBTITLE, true );
+	$note        = (string) get_post_meta( $post_id, KH_Author_Suite_Short_Stories::META_CONTENT_NOTE, true );
+	$companion   = (string) get_post_meta( $post_id, KH_Author_Suite_Short_Stories::META_COMPANION_URL, true );
+	$comp_label  = (string) get_post_meta( $post_id, KH_Author_Suite_Short_Stories::META_COMPANION_LABEL, true );
+	$words       = KH_Author_Suite_Short_Stories::word_count( get_post() );
+	$minutes     = KH_Author_Suite_Short_Stories::reading_minutes( get_post() );
+	$prev        = KH_Author_Suite_Short_Stories::adjacent_story( (int) $post_id, false );
+	$next        = KH_Author_Suite_Short_Stories::adjacent_story( (int) $post_id, true );
+
+	if ( '' === $comp_label ) {
+		$comp_label = __( 'Read the full novel', 'kh-author-suite' );
+	}
+	?>
+	<div class="kh-ereader" data-story-id="<?php echo esc_attr( (string) $post_id ); ?>" data-theme="dark" data-font="serif" data-size="2" data-leading="1" data-measure="1" data-dropcap="1">
+		<div class="kh-ereader-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="<?php echo esc_attr__( 'Reading progress', 'kh-author-suite' ); ?>">
+			<span class="kh-ereader-progress-bar"></span>
+		</div>
+
+		<div class="kh-ereader-toolbar" role="toolbar" aria-label="<?php echo esc_attr__( 'Reading controls', 'kh-author-suite' ); ?>">
+			<div class="kh-ereader-toolbar-group" role="group" aria-label="<?php echo esc_attr__( 'Theme', 'kh-author-suite' ); ?>">
+				<button type="button" class="kh-ereader-btn" data-kh-theme="dark" aria-pressed="true"><?php echo esc_html__( 'Dark', 'kh-author-suite' ); ?></button>
+				<button type="button" class="kh-ereader-btn" data-kh-theme="sepia" aria-pressed="false"><?php echo esc_html__( 'Sepia', 'kh-author-suite' ); ?></button>
+				<button type="button" class="kh-ereader-btn" data-kh-theme="light" aria-pressed="false"><?php echo esc_html__( 'Light', 'kh-author-suite' ); ?></button>
+			</div>
+			<div class="kh-ereader-toolbar-group" role="group" aria-label="<?php echo esc_attr__( 'Type size', 'kh-author-suite' ); ?>">
+				<button type="button" class="kh-ereader-btn" data-kh-size="-1" aria-label="<?php echo esc_attr__( 'Decrease font size', 'kh-author-suite' ); ?>">A−</button>
+				<button type="button" class="kh-ereader-btn" data-kh-size="1" aria-label="<?php echo esc_attr__( 'Increase font size', 'kh-author-suite' ); ?>">A+</button>
+			</div>
+			<div class="kh-ereader-toolbar-group" role="group" aria-label="<?php echo esc_attr__( 'Typeface', 'kh-author-suite' ); ?>">
+				<button type="button" class="kh-ereader-btn" data-kh-font="serif" aria-pressed="true"><?php echo esc_html__( 'Serif', 'kh-author-suite' ); ?></button>
+				<button type="button" class="kh-ereader-btn" data-kh-font="sans" aria-pressed="false"><?php echo esc_html__( 'Sans', 'kh-author-suite' ); ?></button>
+			</div>
+			<div class="kh-ereader-toolbar-group" role="group" aria-label="<?php echo esc_attr__( 'Comfort', 'kh-author-suite' ); ?>">
+				<button type="button" class="kh-ereader-btn" data-kh-leading="1" aria-label="<?php echo esc_attr__( 'Cycle line spacing', 'kh-author-suite' ); ?>"><?php echo esc_html__( 'Spacing', 'kh-author-suite' ); ?></button>
+				<button type="button" class="kh-ereader-btn" data-kh-measure="1" aria-label="<?php echo esc_attr__( 'Cycle line length', 'kh-author-suite' ); ?>"><?php echo esc_html__( 'Width', 'kh-author-suite' ); ?></button>
+				<button type="button" class="kh-ereader-btn" data-kh-dropcap="1" aria-pressed="true"><?php echo esc_html__( 'Drop cap', 'kh-author-suite' ); ?></button>
+			</div>
+			<div class="kh-ereader-toolbar-group">
+				<button type="button" class="kh-ereader-btn kh-ereader-focus-toggle" data-kh-focus="1" aria-pressed="false"><?php echo esc_html__( 'Focus mode', 'kh-author-suite' ); ?></button>
+				<button type="button" class="kh-ereader-btn kh-ereader-toolbar-collapse" aria-expanded="true" aria-label="<?php echo esc_attr__( 'Collapse reading controls', 'kh-author-suite' ); ?>">▴</button>
+			</div>
+		</div>
+
+		<div class="kh-ereader-resume" hidden>
+			<p class="kh-ereader-resume-text"><?php echo esc_html__( 'Continue where you left off', 'kh-author-suite' ); ?></p>
+			<div class="kh-ereader-resume-actions">
+				<button type="button" class="kh-ereader-btn kh-ereader-resume-go"><?php echo esc_html__( 'Resume', 'kh-author-suite' ); ?></button>
+				<button type="button" class="kh-ereader-btn kh-ereader-resume-reset"><?php echo esc_html__( 'Start over', 'kh-author-suite' ); ?></button>
+			</div>
+		</div>
+
+		<article <?php post_class( 'kh-ereader-article' ); ?>>
+			<header class="kh-ereader-header">
+				<?php if ( '' !== $series ) : ?>
+					<p class="kh-eyebrow"><?php echo esc_html( $series ); ?></p>
+				<?php endif; ?>
+				<?php $kh_heading = KH_Author_Suite_Accessibility::story_heading_tag(); ?>
+				<<?php echo esc_attr( $kh_heading ); ?> class="kh-ereader-title"><?php the_title(); ?></<?php echo esc_attr( $kh_heading ); ?>>
+				<?php if ( '' !== $subtitle ) : ?>
+					<p class="kh-ereader-subtitle"><?php echo esc_html( $subtitle ); ?></p>
+				<?php endif; ?>
+				<p class="kh-ereader-meta">
+					<span>
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: %d: word count */
+								_n( '%d word', '%d words', $words, 'kh-author-suite' ),
+								$words
+							)
+						);
+						?>
+					</span>
+					<span aria-hidden="true">·</span>
+					<span>
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: %d: estimated minutes */
+								_n( '%d min read', '%d min read', $minutes, 'kh-author-suite' ),
+								$minutes
+							)
+						);
+						?>
+					</span>
+				</p>
+				<?php if ( '' !== $note ) : ?>
+					<p class="kh-ereader-note"><strong><?php echo esc_html__( 'Content note:', 'kh-author-suite' ); ?></strong> <?php echo esc_html( $note ); ?></p>
+				<?php endif; ?>
+			</header>
+
+			<?php if ( has_post_thumbnail() ) : ?>
+				<figure class="kh-ereader-featured">
+					<?php the_post_thumbnail( 'large' ); ?>
+				</figure>
+			<?php endif; ?>
+
+			<div class="kh-ereader-content entry-content">
+				<?php the_content(); ?>
+			</div>
+
+			<?php if ( '' !== $companion ) : ?>
+				<aside class="kh-ereader-companion">
+					<p class="kh-ereader-companion-kicker"><?php echo esc_html__( 'Continue the story', 'kh-author-suite' ); ?></p>
+					<a class="kh-ereader-companion-link" href="<?php echo esc_url( $companion ); ?>"><?php echo esc_html( $comp_label ); ?></a>
+				</aside>
+			<?php endif; ?>
+
+			<nav class="kh-ereader-nav" aria-label="<?php echo esc_attr__( 'Short story navigation', 'kh-author-suite' ); ?>">
+				<?php if ( $prev instanceof WP_Post ) : ?>
+					<a class="kh-ereader-nav-prev" href="<?php echo esc_url( get_permalink( $prev ) ); ?>">
+						<span class="kh-ereader-nav-label"><?php echo esc_html__( 'Previous story', 'kh-author-suite' ); ?></span>
+						<span class="kh-ereader-nav-title"><?php echo esc_html( get_the_title( $prev ) ); ?></span>
+					</a>
+				<?php else : ?>
+					<span></span>
+				<?php endif; ?>
+				<?php if ( $next instanceof WP_Post ) : ?>
+					<a class="kh-ereader-nav-next" href="<?php echo esc_url( get_permalink( $next ) ); ?>">
+						<span class="kh-ereader-nav-label"><?php echo esc_html__( 'Next story', 'kh-author-suite' ); ?></span>
+						<span class="kh-ereader-nav-title"><?php echo esc_html( get_the_title( $next ) ); ?></span>
+					</a>
+				<?php endif; ?>
+			</nav>
+		</article>
+	</div>
+	<?php
+endwhile;
+
+get_footer();

@@ -1,0 +1,421 @@
+/**
+ * KH Author Suite — 3D interactive book covers.
+ *
+ * Hover reveals the KDP spine; click/tap flips to the back cover.
+ * Compatible with existing .kh-book-stage, .kh-trilogy-stack, and
+ * .kh-trilogy-grid-stage markup, plus the [kh_book_cover] shortcode.
+ */
+
+/* Real 3D Book Showcase with KDP Spines & Pure-CSS Click-to-Flip Back Covers */
+.kh-book-stage {
+  position: relative;
+  perspective: 1100px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: calc(var(--book-h, 400px) + 26px);
+  margin: 0 auto 6px;
+}
+.kh-flip-toggle {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.kh-3d-book {
+  --book-h: 400px;
+  --spine-ratio: 0.10;
+  --book-depth: calc(var(--book-h) * var(--spine-ratio));
+  --book-half-depth: calc(var(--book-depth) / 2);
+  position: relative;
+  display: inline-block;
+  height: var(--book-h);
+  transform-style: preserve-3d;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  transform: rotateY(12deg);
+}
+.kh-3d-book.kh-book-bh { --spine-ratio: 0.115; }        /* 389pp cream: 115x1000 */
+.kh-3d-book.kh-book-huntress { --spine-ratio: 0.061; }  /* 220pp cream: 61x1000 */
+.kh-3d-book.kh-book-lineage { --spine-ratio: 0.067; }   /* 268pp white: 67x1000 */
+.kh-3d-book.kh-book-confirmed { --spine-ratio: 0.101; } /* 364pp cream: 101x1000 */
+
+.kh-book-front {
+  position: relative;
+  display: block;
+  height: 100%;
+  transform: translateZ(var(--book-half-depth));
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 2px 5px 5px 2px;
+  overflow: hidden;
+  background: #0d0f14;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.62);
+}
+.kh-book-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.06) 4%, rgba(0, 0, 0, 0) 9%);
+  pointer-events: none;
+}
+.kh-book-front img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+}
+/* Real KDP left spine: anchored at x=0 (left hinge), un-mirrored (-90deg), facing -X */
+.kh-book-spine {
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--book-depth));
+  width: var(--book-depth);
+  height: 100%;
+  transform-origin: right center;
+  transform: translateZ(var(--book-half-depth)) rotateY(-90deg);
+  background-color: #0d0f14;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center;
+  border-radius: 2px 0 0 2px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.kh-book-spine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.02) 14%, rgba(0, 0, 0, 0.02) 86%, rgba(0, 0, 0, 0.34) 100%);
+  pointer-events: none;
+}
+/* Realistic cream page-block edge on the right side (visible when flipped) */
+.kh-book-pages {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  right: calc(-1 * (var(--book-depth) - 2px));
+  width: calc(var(--book-depth) - 2px);
+  transform-origin: left center;
+  transform: translateZ(calc(var(--book-half-depth) - 1px)) rotateY(90deg);
+  background-image:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.04) 10%, rgba(0, 0, 0, 0.04) 90%, rgba(0, 0, 0, 0.32) 100%),
+    repeating-linear-gradient(90deg, #dcd5c5 0px, #dcd5c5 1px, #c9c0ad 1px, #c9c0ad 2px);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+/* Real KDP back cover: 180deg rotated, un-mirrored when book flips 180deg */
+.kh-book-back {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform: rotateY(180deg) translateZ(var(--book-half-depth));
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 5px 2px 2px 5px;
+  overflow: hidden;
+  background: #0d0f14;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.65);
+}
+.kh-book-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.04) 5%, rgba(0, 0, 0, 0) 10%);
+  pointer-events: none;
+}
+.kh-book-back img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Hover reveals real KDP spine (unflipped state) */
+.kh-3d-book:hover {
+  transform: rotateY(36deg) rotateX(3deg) translateY(-8px) translateZ(18px) scale(1.03);
+}
+/* Click (checked) flips smoothly 180deg to show crisp readable KDP back cover */
+/* Scoped to single-book stages: in the homepage trilogy stack all three checkboxes
+   precede the labels, so an unscoped "+ .kh-3d-book" made checkbox 3 (The Confirmed)
+   also flip the label right after it (The Huntress). The stack uses its own ID rules. */
+.kh-book-stage > .kh-flip-toggle:checked + .kh-3d-book,
+.kh-book-stage > .kh-flip-toggle:checked + .kh-3d-book:hover {
+  z-index: 40;
+  transform: rotateY(180deg) rotateX(0deg) translateY(0) translateZ(22px) scale(var(--kh-flip-scale, 1.35));
+}
+.kh-flip-toggle:focus-visible + .kh-3d-book {
+  outline: 2px solid #F08A8A;
+  outline-offset: 8px;
+  border-radius: 4px;
+}
+
+.kh-flip-hint {
+  text-align: center;
+  color: #9AA3B2;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  margin: 0 0 18px;
+  line-height: 1.4;
+}
+
+/* Compact 3-column grid on /books/ */
+.kh-trilogy-grid-stage {
+  --book-h: 360px;
+}
+.kh-trilogy-grid-stage .kh-3d-book {
+  --book-h: 360px;
+}
+
+/* Stacked 3-Cover War Torn Trilogy Showcase on Home */
+.kh-trilogy-stack {
+  position: relative;
+  height: 426px;
+  width: 100%;
+  max-width: 450px;
+  margin: 0 auto 6px;
+  perspective: 1100px;
+}
+.kh-trilogy-stack .kh-stack-book {
+  --book-h: 375px;
+  position: absolute;
+  top: 24px;
+  transform-style: preserve-3d;
+}
+.kh-trilogy-stack .kh-book-1 {
+  left: 4%;
+  top: 26px;
+  z-index: 3;
+  transform: rotateY(16deg) rotateZ(-3deg);
+}
+.kh-trilogy-stack .kh-book-2 {
+  left: 24%;
+  top: 10px;
+  z-index: 2;
+  transform: rotateY(14deg) rotateZ(0deg);
+}
+.kh-trilogy-stack .kh-book-3 {
+  left: 44%;
+  top: 26px;
+  z-index: 1;
+  transform: rotateY(12deg) rotateZ(3deg);
+}
+.kh-trilogy-stack .kh-stack-book:hover {
+  z-index: 20;
+  transform: rotateY(36deg) rotateX(3deg) rotateZ(0deg) translateY(-12px) translateZ(24px) scale(1.05);
+}
+#kh-flip-home-wt-1:checked ~ .kh-book-1,
+#kh-flip-home-wt-1:checked ~ .kh-book-1:hover,
+#kh-flip-home-wt-2:checked ~ .kh-book-2,
+#kh-flip-home-wt-2:checked ~ .kh-book-2:hover,
+#kh-flip-home-wt-3:checked ~ .kh-book-3,
+#kh-flip-home-wt-3:checked ~ .kh-book-3:hover {
+  left: 24%;
+  top: 12px;
+  z-index: 30;
+  transform: rotateY(180deg) rotateX(0deg) rotateZ(0deg) translateZ(0) scale(var(--kh-flip-scale, 1.45));
+}
+#kh-flip-home-wt-1:focus-visible ~ .kh-book-1,
+#kh-flip-home-wt-2:focus-visible ~ .kh-book-2,
+#kh-flip-home-wt-3:focus-visible ~ .kh-book-3 {
+  outline: 2px solid #F08A8A;
+  outline-offset: 8px;
+  border-radius: 4px;
+}
+
+@media (max-width: 600px) {
+  .kh-book-stage {
+    --book-h: 290px;
+  }
+  .kh-3d-book,
+  .kh-trilogy-grid-stage,
+  .kh-trilogy-grid-stage .kh-3d-book {
+    --book-h: 290px;
+  }
+  .kh-trilogy-stack {
+    height: 300px;
+    max-width: 310px;
+  }
+  .kh-trilogy-stack .kh-stack-book {
+    --book-h: 260px;
+  }
+  .kh-trilogy-stack .kh-book-1 { left: 2%; }
+  .kh-trilogy-stack .kh-book-2 { left: 23%; }
+  .kh-trilogy-stack .kh-book-3 { left: 44%; }
+  #kh-flip-home-wt-1:checked ~ .kh-book-1,
+  #kh-flip-home-wt-1:checked ~ .kh-book-1:hover,
+  #kh-flip-home-wt-2:checked ~ .kh-book-2,
+  #kh-flip-home-wt-2:checked ~ .kh-book-2:hover,
+  #kh-flip-home-wt-3:checked ~ .kh-book-3,
+  #kh-flip-home-wt-3:checked ~ .kh-book-3:hover {
+    left: 23%;
+  }
+}
+
+/* Flipped covers grow so the back-cover text is easy to read */
+.kh-trilogy-stack {
+  --kh-flip-scale: 1.45;
+}
+/* Lift the flipped book's wrappers above neighboring columns, text and buttons (below the sticky header) */
+.kh-book-stage:has(> .kh-flip-toggle:checked),
+.kh-trilogy-stack:has(> .kh-flip-toggle:checked) {
+  z-index: 60;
+}
+.entry-content .wp-block-column:has(.kh-flip-toggle:checked) {
+  position: relative;
+  z-index: 60;
+}
+.entry-content .wp-block-columns:has(.kh-flip-toggle:checked),
+.entry-content .wp-block-group:has(.kh-flip-toggle:checked) {
+  position: relative;
+  z-index: 55;
+}
+/* Never clip an enlarged flipped cover */
+.kh-book-stage,
+.kh-trilogy-stack,
+.entry-content .wp-block-columns:has(.kh-3d-book),
+.entry-content .wp-block-column:has(.kh-3d-book),
+.entry-content .wp-block-group:has(.kh-3d-book) {
+  overflow: visible;
+}
+
+/* Hero covers sit close under the header: nudge the enlarged flipped hero down so its top edge clears the sticky menu */
+#kh-flip-home-hero:checked + .kh-3d-book,
+#kh-flip-home-hero:checked + .kh-3d-book:hover,
+#kh-flip-bh-hero:checked + .kh-3d-book,
+#kh-flip-bh-hero:checked + .kh-3d-book:hover {
+  transform: rotateY(180deg) rotateX(0deg) translateY(24px) translateZ(22px) scale(var(--kh-flip-scale, 1.35));
+}
+
+@media (max-width: 781px) {
+  .kh-book-stage { --kh-flip-scale: 1.22; }
+  .kh-trilogy-stack { --kh-flip-scale: 1.3; }
+}
+
+/* Detail-page hero covers sit below the page title: keep the enlarged flipped cover clear of the sticky menu */
+#kh-flip-detail-huntress:checked + .kh-3d-book,
+#kh-flip-detail-huntress:checked + .kh-3d-book:hover,
+#kh-flip-detail-lineage:checked + .kh-3d-book,
+#kh-flip-detail-lineage:checked + .kh-3d-book:hover,
+#kh-flip-detail-confirmed:checked + .kh-3d-book,
+#kh-flip-detail-confirmed:checked + .kh-3d-book:hover {
+  transform: rotateY(180deg) rotateX(0deg) translateY(18px) translateZ(22px) scale(var(--kh-flip-scale, 1.35));
+}
+
+/* WM-10: hide the flip hint callout everywhere (Home, Books, Blind Humanity, detail pages) */
+.kh-flip-hint { display: none !important; }
+
+/* WM-10: /books/ trilogy columns — align the Buy on Amazon / Book Details button rows on one baseline (desktop/tablet) */
+@media (min-width: 782px) {
+  .entry-content .wp-block-column:has(> .kh-trilogy-grid-stage) {
+    display: flex;
+    flex-direction: column;
+  }
+  .entry-content .wp-block-column:has(> .kh-trilogy-grid-stage) > .wp-block-buttons {
+    margin-top: auto;
+    padding-top: 8px;
+  }
+}
+
+/* WM-10: much larger flipped back covers so the back-cover text is easy to read */
+@media (min-width: 782px) {
+  .kh-book-stage { --kh-flip-scale: 1.66; }
+  .kh-trilogy-grid-stage { --kh-flip-scale: 1.84; }
+  .kh-trilogy-stack { --kh-flip-scale: 1.72; }
+  .kh-book-stage > .kh-flip-toggle:checked + .kh-3d-book,
+  .kh-book-stage > .kh-flip-toggle:checked + .kh-3d-book:hover,
+  #kh-flip-home-wt-1:checked ~ .kh-book-1,
+  #kh-flip-home-wt-1:checked ~ .kh-book-1:hover,
+  #kh-flip-home-wt-2:checked ~ .kh-book-2,
+  #kh-flip-home-wt-2:checked ~ .kh-book-2:hover,
+  #kh-flip-home-wt-3:checked ~ .kh-book-3,
+  #kh-flip-home-wt-3:checked ~ .kh-book-3:hover {
+    z-index: 900;
+  }
+  /* Hero covers sit close under the header: push the bigger flipped cover down so it clears the 73px sticky menu */
+  #kh-flip-home-hero:checked + .kh-3d-book,
+  #kh-flip-home-hero:checked + .kh-3d-book:hover,
+  #kh-flip-bh-hero:checked + .kh-3d-book,
+  #kh-flip-bh-hero:checked + .kh-3d-book:hover {
+    transform: rotateY(180deg) rotateX(0deg) translateY(90px) translateZ(22px) scale(var(--kh-flip-scale, 1.66));
+  }
+}
+.kh-book-stage > .kh-flip-toggle:checked + .kh-3d-book .kh-book-back,
+.kh-trilogy-stack > .kh-flip-toggle:checked ~ .kh-3d-book .kh-book-back {
+  box-shadow: 0 34px 70px rgba(0, 0, 0, 0.85), 0 10px 24px rgba(0, 0, 0, 0.7);
+}
+.kh-book-stage:has(> .kh-flip-toggle:checked),
+.kh-trilogy-stack:has(> .kh-flip-toggle:checked),
+.entry-content .wp-block-column:has(.kh-flip-toggle:checked) {
+  z-index: 900;
+}
+.entry-content .wp-block-columns:has(.kh-flip-toggle:checked),
+.entry-content .wp-block-group:has(.kh-flip-toggle:checked) {
+  z-index: 890;
+}
+
+@media (max-width: 781px) {
+  /* Fill ~90% of the viewport width: 90vw / base cover width (~177-180px) */
+  .kh-book-stage,
+  .kh-trilogy-grid-stage { --kh-flip-scale: 1.95; }
+  .kh-trilogy-stack { --kh-flip-scale: 2.04; }
+  .kh-book-stage > .kh-flip-toggle:checked + .kh-3d-book,
+  .kh-book-stage > .kh-flip-toggle:checked + .kh-3d-book:hover {
+    z-index: 900;
+  }
+  #kh-flip-home-hero:checked + .kh-3d-book,
+  #kh-flip-home-hero:checked + .kh-3d-book:hover,
+  #kh-flip-bh-hero:checked + .kh-3d-book,
+  #kh-flip-bh-hero:checked + .kh-3d-book:hover {
+    transform: rotateY(180deg) rotateX(0deg) translateY(70px) translateZ(22px) scale(var(--kh-flip-scale, 1.95));
+  }
+}
+
+/* WM-10: flipped-cover size fine-tune */
+@media (min-width: 782px) {
+  .kh-book-stage { --kh-flip-scale: 1.7; }
+  .kh-trilogy-grid-stage { --kh-flip-scale: 1.91; }
+  .kh-trilogy-stack { --kh-flip-scale: 1.79; }
+}
+@media (max-width: 781px) {
+  .kh-trilogy-stack { --kh-flip-scale: 2.14; }
+  #kh-flip-home-hero:checked + .kh-3d-book,
+  #kh-flip-home-hero:checked + .kh-3d-book:hover,
+  #kh-flip-bh-hero:checked + .kh-3d-book,
+  #kh-flip-bh-hero:checked + .kh-3d-book:hover {
+    transform: rotateY(180deg) rotateX(0deg) translateY(104px) translateZ(22px) scale(var(--kh-flip-scale, 1.95));
+  }
+}
+
+/* Invisible full-screen catcher while a back cover is flipped open. */
+.kh-flip-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 880;
+	background: transparent;
+	display: none;
+}
+.kh-flip-overlay.is-active {
+	display: block;
+}
+
+/* [kh_book_cover] shortcode wrapper — existing raw .kh-book-stage markup is unchanged */
+.kh-book-cover-block {
+  text-align: center;
+  margin: 0 auto 1.25rem;
+}
+.kh-book-cover-block .kh-book-cover-actions {
+  margin-top: 14px;
+}
+.kh-3d-book[style*="--spine-ratio"] {
+  --book-depth: calc(var(--book-h) * var(--spine-ratio));
+}

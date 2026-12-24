@@ -1,0 +1,30 @@
+/**
+ * KH Author Suite — auto-hide sticky header.
+ */
+
+header#header.ct-header,
+.site-header {
+	transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+header#header.ct-header.kh-header-hidden,
+.site-header.kh-header-hidden {
+	transform: translateY(-100%);
+}
+
+header#header.ct-header:focus-within,
+.site-header:focus-within {
+	transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	header#header.ct-header,
+	.site-header {
+		transition: none;
+	}
+
+	header#header.ct-header.kh-header-hidden,
+	.site-header.kh-header-hidden {
+		transform: none;
+	}
+}

@@ -1,0 +1,381 @@
+/* WM-10: War Torn book detail pages — reader review cards, ratings, eyebrow, series nav */
+/**
+ * KH Author Suite — Reader review cards and carousel.
+ *
+ * CSS fallback (auto-cycle + radio arrows) remains for no-JS.
+ * When review-carousel.js runs, .kh-js enables horizontal slide transitions.
+ * Compatible with existing .kh-reviews-shell / .kh-reviews-carousel markup
+ * and the [kh_review_carousel] shortcode.
+ */
+
+.kh-eyebrow {
+  color: #e5b84b;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+.kh-stars { color: #e5b84b; letter-spacing: 0.08em; }
+.kh-rating-summary { color: #D5D9E2; font-size: 0.95rem; margin: 0.2rem 0 1.1rem; }
+.kh-rating-summary strong { color: #F8F9FA; }
+.kh-rating-summary.kh-home-trilogy-rating { text-align: center; margin: 0.2rem auto 1.1rem; }
+.kh-rating-summary a.kh-rating-jump { color: #D5D9E2 !important; text-decoration: none; text-underline-offset: 4px; text-decoration-thickness: 1px; cursor: pointer; }
+.kh-rating-summary a.kh-rating-jump:hover,
+.kh-rating-summary a.kh-rating-jump:focus-visible { text-decoration: underline; }
+.kh-rating-summary a.kh-rating-jump strong { color: #F8F9FA; }
+.kh-rating-summary .kh-stars.kh-stars-frac {
+	display: inline-block;
+	position: relative;
+	line-height: 1;
+	color: rgba(229, 184, 75, 0.28);
+}
+.kh-rating-summary .kh-stars.kh-stars-frac .kh-stars-fill {
+	position: absolute;
+	top: 0;
+	left: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	color: #E5B84B;
+	letter-spacing: inherit;
+	width: calc((var(--kh-rating, 0) / 5) * 100%);
+}
+.kh-reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin: 26px auto 10px;
+  max-width: 1040px;
+}
+.kh-review-card {
+  background: #14171d;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  padding: 22px 24px 20px;
+  display: flex;
+  flex-direction: column;
+}
+.kh-review-card .kh-review-stars { margin: 0 0 8px; font-size: 1rem; line-height: 1; }
+.kh-review-card .kh-review-title { color: #F8F9FA; font-weight: 700; font-size: 1.02rem; margin: 0 0 10px; line-height: 1.35; }
+.kh-review-card .kh-review-quote {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #D5D9E2;
+  font-style: normal;
+  font-size: 0.97rem;
+  line-height: 1.65;
+}
+.kh-review-card .kh-review-quote p { margin: 0 0 0.7em; color: #D5D9E2; }
+.kh-review-card .kh-review-quote p:last-child { margin-bottom: 0; }
+.kh-review-card .kh-review-attr { margin: auto 0 0; color: #9AA3B2; font-size: 0.88rem; letter-spacing: 0.01em; }
+.kh-series-nav .wp-block-column { padding: 6px 0; }
+#war-torn-trilogy { scroll-margin-top: 90px; }
+
+@media (max-width: 781px) {
+  .kh-reviews-grid { grid-template-columns: 1fr; gap: 16px; }
+  .kh-review-card { padding: 18px 18px 16px; }
+}
+
+/* WM-10: Reader Reviews auto-cycling carousel (pure CSS, ~6s hold per review, pauses on hover/focus/expanded review) */
+.kh-reviews-carousel {
+  display: grid;
+  grid-template: 1fr / minmax(0, 1fr);
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+  outline: none;
+}
+.kh-reviews-carousel:focus-visible { box-shadow: 0 0 0 2px rgba(229,184,75,0.55); border-radius: 10px; }
+.kh-reviews-carousel > .kh-review-card {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+.kh-reviews-carousel--4 > .kh-review-card { animation-name: kh-review-cycle-4; animation-duration: 28s; }
+.kh-reviews-carousel--4 > .kh-review-card:nth-child(2) { animation-delay: 7s; }
+.kh-reviews-carousel--4 > .kh-review-card:nth-child(3) { animation-delay: 14s; }
+.kh-reviews-carousel--4 > .kh-review-card:nth-child(4) { animation-delay: 21s; }
+.kh-reviews-carousel--3 > .kh-review-card { animation-name: kh-review-cycle-3; animation-duration: 21s; }
+.kh-reviews-carousel--3 > .kh-review-card:nth-child(2) { animation-delay: 7s; }
+.kh-reviews-carousel--3 > .kh-review-card:nth-child(3) { animation-delay: 14s; }
+.kh-reviews-carousel--2 > .kh-review-card:first-child {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* 4 reviews: each slot is 7s of 28s (25%); hold ~6.2s, crossfade ~0.8s */
+@keyframes kh-review-cycle-4 {
+  0% { opacity: 1; visibility: visible; pointer-events: auto; }
+  22% { opacity: 1; visibility: visible; pointer-events: auto; }
+  25% { opacity: 0; visibility: hidden; pointer-events: none; }
+  97% { opacity: 0; visibility: hidden; pointer-events: none; }
+  100% { opacity: 1; visibility: visible; pointer-events: auto; }
+}
+/* 3 reviews: each slot is 7s of 21s (33.33%) */
+@keyframes kh-review-cycle-3 {
+  0% { opacity: 1; visibility: visible; pointer-events: auto; }
+  29.5% { opacity: 1; visibility: visible; pointer-events: auto; }
+  33.33% { opacity: 0; visibility: hidden; pointer-events: none; }
+  96.2% { opacity: 0; visibility: hidden; pointer-events: none; }
+  100% { opacity: 1; visibility: visible; pointer-events: auto; }
+}
+
+.kh-reviews-carousel:hover > .kh-review-card,
+.kh-reviews-carousel:focus-within > .kh-review-card,
+.kh-reviews-carousel:has(.kh-review-more-toggle:checked) > .kh-review-card {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kh-reviews-carousel { grid-template: none; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .kh-reviews-carousel > .kh-review-card { grid-area: auto; opacity: 1; visibility: visible; pointer-events: auto; animation: none; }
+}
+
+/* Long reviews: clamp to 4 lines with a pure-CSS See more / Show less toggle */
+.kh-review-more-toggle {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.kh-review-card--long .kh-review-quote {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.kh-review-card--long .kh-review-more-toggle:checked ~ .kh-review-quote {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+.kh-review-more-btn {
+  display: inline-block;
+  align-self: flex-start;
+  cursor: pointer;
+  color: #e5b84b;
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin: 0 0 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.kh-review-more-btn:hover { color: #f2cf7a; }
+.kh-review-more-btn::after { content: "See more"; }
+.kh-review-more-toggle:checked ~ .kh-review-more-btn::after { content: "Show less"; }
+.kh-review-more-toggle:focus-visible ~ .kh-review-more-btn { outline: 2px solid #e5b84b; outline-offset: 3px; }
+
+@media (max-width: 781px) {
+  .kh-reviews-carousel { max-width: 100%; }
+  .kh-reviews-carousel > .kh-review-card { min-width: 0; }
+}
+
+/* WM-10: manual Prev/Next arrows for the Reader Reviews carousel (pure CSS radio controls) */
+.kh-reviews-shell { position: relative; max-width: 760px; margin: 0 auto; }
+.kh-rev-radio {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.kh-reviews-carousel > .kh-review-card { padding-bottom: 16px; }
+.kh-rev-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.kh-rev-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.03);
+  color: #F8F9FA;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.kh-rev-arrow:hover { border-color: #e5b84b; color: #e5b84b; background: rgba(229,184,75,0.08); }
+.kh-rev-count { color: #9AA3B2; font-size: 0.82rem; letter-spacing: 0.06em; min-width: 38px; text-align: center; }
+.kh-reviews-shell:has(.kh-rev-radio:focus-visible) .kh-rev-arrow { outline: 2px solid #e5b84b; outline-offset: 2px; }
+
+/* Once a reader uses an arrow, stop auto-cycling and show only the chosen review */
+.kh-reviews-shell:has(.kh-rev-radio:checked) .kh-reviews-carousel > .kh-review-card {
+  animation: none !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+.kh-reviews-shell:has(#kh-rev-huntress-1:checked) .kh-reviews-carousel > .kh-review-card:nth-child(1),
+.kh-reviews-shell:has(#kh-rev-huntress-2:checked) .kh-reviews-carousel > .kh-review-card:nth-child(2),
+.kh-reviews-shell:has(#kh-rev-huntress-3:checked) .kh-reviews-carousel > .kh-review-card:nth-child(3),
+.kh-reviews-shell:has(#kh-rev-huntress-4:checked) .kh-reviews-carousel > .kh-review-card:nth-child(4),
+.kh-reviews-shell:has(#kh-rev-lineage-1:checked) .kh-reviews-carousel > .kh-review-card:nth-child(1),
+.kh-reviews-shell:has(#kh-rev-lineage-2:checked) .kh-reviews-carousel > .kh-review-card:nth-child(2),
+.kh-reviews-shell:has(#kh-rev-lineage-3:checked) .kh-reviews-carousel > .kh-review-card:nth-child(3),
+.kh-reviews-shell:has(#kh-rev-lineage-4:checked) .kh-reviews-carousel > .kh-review-card:nth-child(4),
+.kh-reviews-shell:has(#kh-rev-confirmed-1:checked) .kh-reviews-carousel > .kh-review-card:nth-child(1),
+.kh-reviews-shell:has(#kh-rev-confirmed-2:checked) .kh-reviews-carousel > .kh-review-card:nth-child(2),
+.kh-reviews-shell:has(#kh-rev-confirmed-3:checked) .kh-reviews-carousel > .kh-review-card:nth-child(3) {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kh-rev-nav { display: none; }
+}
+
+/* WM-10 final: borderless side chevrons for the review carousel + 4.5s per review auto-cycle */
+.kh-reviews-carousel--4 > .kh-review-card { animation-duration: 18s; }
+.kh-reviews-carousel--4 > .kh-review-card:nth-child(2) { animation-delay: 4.5s; }
+.kh-reviews-carousel--4 > .kh-review-card:nth-child(3) { animation-delay: 9s; }
+.kh-reviews-carousel--4 > .kh-review-card:nth-child(4) { animation-delay: 13.5s; }
+.kh-reviews-carousel--3 > .kh-review-card { animation-duration: 13.5s; }
+.kh-reviews-carousel--3 > .kh-review-card:nth-child(2) { animation-delay: 4.5s; }
+.kh-reviews-carousel--3 > .kh-review-card:nth-child(3) { animation-delay: 9s; }
+
+.kh-reviews-carousel > .kh-review-card {
+  position: relative;
+  padding: 28px 56px 24px;
+}
+.kh-rev-nav {
+  position: static;
+  margin-top: 14px;
+  padding-top: 0;
+  border-top: 0;
+}
+.kh-rev-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: auto;
+  height: auto;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: rgba(213,217,226,0.55);
+  font-size: 2.4rem;
+  font-weight: 300;
+  line-height: 1;
+  transition: color 0.2s ease;
+}
+.kh-rev-arrow.kh-rev-prev { left: 6px; }
+.kh-rev-arrow.kh-rev-next { right: 6px; }
+.kh-rev-arrow:hover { background: none; border: none; color: #e5b84b; }
+.kh-rev-count { color: #9AA3B2; }
+
+@media (max-width: 781px) {
+  .kh-reviews-carousel > .kh-review-card { padding: 20px 42px 18px; }
+  .kh-rev-arrow { font-size: 2.2rem; padding: 8px 10px; }
+  .kh-rev-arrow.kh-rev-prev { left: 2px; }
+  .kh-rev-arrow.kh-rev-next { right: 2px; }
+}
+
+/* Hide the carousel review counter unless the plugin setting turns it on. */
+.kh-rev-count { display: none !important; }
+body.kh-show-review-count .kh-rev-count { display: inline !important; }
+
+.kh-review-links {
+	text-align: center;
+	margin: 14px 0 0;
+}
+.kh-review-links a {
+	color: #f08a8a;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.kh-review-card--pullquote .kh-review-quote {
+	font-size: 1.05rem;
+	line-height: 1.6;
+}
+
+/* WM-10: JS-driven horizontal slide carousel (loaded only when the controller script runs; CSS fallback above stays for no-JS) */
+.kh-reviews-shell.kh-js .kh-reviews-carousel { overflow: hidden; }
+.kh-reviews-shell.kh-js .kh-reviews-carousel > .kh-review-card,
+.kh-reviews-shell.kh-js:has(.kh-rev-radio:checked) .kh-reviews-carousel > .kh-review-card {
+  animation: none !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(0);
+  transition: none;
+  z-index: 1;
+}
+.kh-reviews-shell.kh-js .kh-reviews-carousel > .kh-review-card.kh-active,
+.kh-reviews-shell.kh-js:has(.kh-rev-radio:checked) .kh-reviews-carousel > .kh-review-card.kh-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0);
+  z-index: 2;
+}
+.kh-reviews-shell.kh-js .kh-reviews-carousel > .kh-review-card.kh-slide {
+  visibility: visible;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+}
+.kh-reviews-shell.kh-js .kh-reviews-carousel > .kh-review-card.kh-from-right { transform: translateX(100%); opacity: 0; }
+.kh-reviews-shell.kh-js .kh-reviews-carousel > .kh-review-card.kh-from-left { transform: translateX(-100%); opacity: 0; }
+.kh-reviews-shell.kh-js .kh-reviews-carousel > .kh-review-card.kh-exit-left { transform: translateX(-100%); opacity: 0; z-index: 1; }
+.kh-reviews-shell.kh-js .kh-reviews-carousel > .kh-review-card.kh-exit-right { transform: translateX(100%); opacity: 0; z-index: 1; }
+/* Borderless chevrons: no outline boxes left behind after an arrow click */
+.kh-reviews-shell:has(.kh-rev-radio:focus-visible) .kh-rev-arrow { outline: none; }
+.kh-rev-arrow:focus-visible { outline: none; color: #e5b84b; }
+
+/* Smart See more: JS hides the toggle when a review does not overflow */
+.kh-review-more-btn[hidden],
+.kh-review-card:not(.kh-review-card--long) .kh-review-more-btn {
+  display: none !important;
+}
+
+/* Alias used by some shortcode docs; live markup uses .kh-reviews-carousel */
+.kh-review-carousel {
+  display: grid;
+  grid-template: 1fr / minmax(0, 1fr);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kh-reviews-shell.kh-js .kh-reviews-carousel {
+    grid-template: none;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    overflow: visible;
+  }
+  .kh-reviews-shell.kh-js .kh-reviews-carousel > .kh-review-card,
+  .kh-reviews-shell.kh-js:has(.kh-rev-radio:checked) .kh-reviews-carousel > .kh-review-card {
+    grid-area: auto;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    animation: none !important;
+  }
+}

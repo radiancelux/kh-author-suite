@@ -1,0 +1,22 @@
+/**
+ * KH Author Suite — Books & Series column alignment.
+ * Covers and titles stay top-aligned; action buttons pin to the bottom.
+ */
+
+.wp-block-columns.kh-books-series-cols,
+.wp-block-columns.is-style-kh-books-series-cols {
+	align-items: stretch !important;
+}
+
+.wp-block-columns.kh-books-series-cols > .wp-block-column,
+.wp-block-columns.is-style-kh-books-series-cols > .wp-block-column {
+	align-self: stretch !important;
+	display: flex !important;
+	flex-direction: column !important;
+	justify-content: flex-start !important;
+}
+
+.wp-block-columns.kh-books-series-cols > .wp-block-column > .wp-block-buttons,
+.wp-block-columns.is-style-kh-books-series-cols > .wp-block-column > .wp-block-buttons {
+	margin-top: auto !important;
+}

@@ -1,0 +1,276 @@
+/**
+ * KH Author Suite — Dark-mode Blocksy palette and sticky header.
+ *
+ * Extracted from the production stylesheet used on kimberlyhumphreys.com.
+ * Selectors such as .page-id-1046 / .page-id-1047 are production-site hooks
+ * kept so the live site can switch from inline Additional CSS with no visual change.
+ */
+
+/* Dark Blocksy palette for kimberlyhumphreys.com */
+:root {
+  --theme-palette-color-1: #C93B3B;
+  --theme-palette-color-2: #E04F4F;
+  --theme-palette-color-3: #D5D9E2;
+  --theme-palette-color-4: #F8F9FA;
+  --theme-palette-color-5: #2A2F3A;
+  --theme-palette-color-6: #171A21;
+  --theme-palette-color-7: #0F1115;
+  --theme-palette-color-8: #0F1115;
+  --theme-text-color: #D5D9E2;
+  --theme-headings-color: #F8F9FA;
+  --theme-link-initial-color: #F08A8A;
+  --theme-link-hover-color: #FFB3B3;
+  --theme-border-color: #2A2F3A;
+  --theme-selection-background-color: #C93B3B;
+  --theme-selection-text-color: #FFFFFF;
+}
+html { background-color: #0F1115; }
+body { background-color: #0F1115 !important; color: #D5D9E2; }
+#main-container, .site-main { background-color: #0F1115; }
+
+/* Header */
+[data-header*="type-1"] .ct-header [data-row*="middle"] { background-color: #0F1115 !important; border-bottom: 1px solid #2A2F3A; }
+.ct-header .site-title a, [data-header*="type-1"] .ct-header [data-id="logo"] .site-title { --theme-link-initial-color: #F8F9FA; color: #F8F9FA; }
+[data-header*="type-1"] .ct-header [data-id="menu"] > ul > li > a { --theme-link-initial-color: #D5D9E2; --theme-link-hover-color: #FFFFFF; }
+[data-header*="type-1"] .ct-header [data-id="menu"] > ul > li.current-menu-item > a,
+[data-header*="type-1"] .ct-header [data-id="menu"] > ul > li.current-menu-ancestor > a { --theme-link-initial-color: #F08A8A; color: #F08A8A; }
+.ct-header .ct-header-search, .ct-header .ct-header-trigger { color: #F8F9FA; --theme-icon-color: #F8F9FA; }
+.ct-header .sub-menu { background-color: #171A21 !important; }
+.ct-header .sub-menu .ct-menu-link { color: #D5D9E2 !important; }
+
+/* Mobile drawer + search modal */
+#offcanvas .ct-panel-inner, #search-modal { background-color: #0F1115 !important; }
+#offcanvas .mobile-menu a, #offcanvas .ct-menu-link { color: #F8F9FA !important; }
+#offcanvas .current-menu-item > a { color: #F08A8A !important; }
+.ct-toggle-close { color: #F8F9FA; }
+#search-modal .ct-search-form input { color: #F8F9FA; }
+
+/* Page title hero */
+.hero-section { background-color: #0F1115 !important; }
+.hero-section .page-title { color: #F8F9FA !important; }
+.page-id-1046 .hero-section, .page-id-1047 .hero-section { display: none !important; }
+.home .site-main > .ct-container-full, .page-id-1047 .site-main > .ct-container-full { padding-top: 0 !important; }
+
+/* Content */
+.entry-content, .entry-content p, .entry-content li { color: #D5D9E2; }
+.entry-content h1, .entry-content h2, .entry-content h3, .entry-content h4, .entry-content h5, .entry-content h6,
+h1, h2, h3, h4, h5, h6 { color: #F8F9FA; }
+.entry-content a:not(.wp-block-button__link):not(.wp-element-button) { color: #F08A8A; }
+.entry-content a:not(.wp-block-button__link):not(.wp-element-button):hover { color: #FFB3B3; }
+.entry-content figcaption, .wp-element-caption, .wp-block-latest-posts__post-date, .entry-meta, .ct-meta-element-date { color: #9AA3B2 !important; }
+
+/* Designed dark sections (hero + newsletter) */
+.entry-content .wp-block-group.has-background {
+  background-color: #171A21 !important;
+  color: #F8F9FA !important;
+  border-top: 1px solid #2A2F3A;
+  border-bottom: 1px solid #2A2F3A;
+}
+.entry-content .wp-block-group.has-background :is(h1,h2,h3,h4,p,li) { color: #F8F9FA !important; }
+.page-id-1046 .entry-content > .wp-block-group.has-background:first-child,
+.page-id-1047 .entry-content > .wp-block-group.has-background:first-child {
+  background: radial-gradient(ellipse at 30% 40%, #1E222C 0%, #14171D 55%, #0F1115 100%) !important;
+  border-top: none;
+  padding-top: 56px !important;
+  padding-bottom: 56px !important;
+}
+
+/* Buttons */
+.wp-block-button__link:not(.is-style-outline .wp-block-button__link),
+.wp-block-button:not(.is-style-outline) .wp-block-button__link,
+button.wp-element-button, input[type="submit"], .wp-block-jetpack-subscriptions button {
+  background-color: #C93B3B !important;
+  color: #FFFFFF !important;
+  border-color: #C93B3B !important;
+}
+.wp-block-button:not(.is-style-outline) .wp-block-button__link:hover,
+.wp-block-jetpack-subscriptions button:hover, input[type="submit"]:hover {
+  background-color: #E04F4F !important;
+  border-color: #E04F4F !important;
+  color: #FFFFFF !important;
+}
+.wp-block-button.is-style-outline .wp-block-button__link {
+  background-color: transparent !important;
+  color: #F8F9FA !important;
+  border: 2px solid #C93B3B !important;
+}
+.wp-block-button.is-style-outline .wp-block-button__link:hover {
+  background-color: #C93B3B !important;
+  color: #FFFFFF !important;
+}
+
+/* Forms */
+input[type="text"], input[type="email"], input[type="url"], input[type="search"], input[type="tel"], input[type="password"], input[type="number"], textarea, select,
+.wp-block-jetpack-subscriptions input[type="email"] {
+  background-color: #1D212B !important;
+  color: #F8F9FA !important;
+  border: 1px solid #3A4150 !important;
+}
+input::placeholder, textarea::placeholder { color: #9AA3B2 !important; opacity: 1; }
+input:focus, textarea:focus, select:focus { border-color: #C93B3B !important; outline: none; }
+.contact-form label, .jetpack-field-label, .wp-block-jetpack-contact-form label { color: #D5D9E2 !important; }
+
+/* Blog cards, sidebar, widgets */
+.entries .entry-card, .entry-card, article.entry-card { background-color: #171A21 !important; border-color: #2A2F3A !important; }
+.entry-card .entry-title a, .ct-sidebar .widget-title, .widget-title { color: #F8F9FA !important; }
+.ct-sidebar, .ct-sidebar .widget { color: #D5D9E2; }
+.ct-sidebar a { color: #F08A8A; }
+
+/* Latest from the Blog uniform full-width thumbnails */
+.wp-block-latest-posts__featured-image {
+  width: 100% !important;
+  margin-bottom: 14px !important;
+}
+.wp-block-latest-posts__featured-image a {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.wp-block-latest-posts__featured-image img {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* Sharing */
+.sharedaddy .sd-title, .sharedaddy .sd-content ul li a.sd-button, .sharedaddy .sd-content ul li a.sd-button span { color: #D5D9E2 !important; }
+.sharedaddy .sd-content ul li a.sd-button { background: #171A21 !important; border-color: #2A2F3A !important; }
+
+/* Footer */
+[data-footer*="type-1"] .ct-footer { background-color: #0B0D10 !important; border-top: 1px solid #2A2F3A; }
+.ct-footer, .ct-footer .ct-footer-copyright { color: #9AA3B2 !important; }
+.ct-footer a { color: #D5D9E2 !important; }
+.ct-footer a:hover { color: #F08A8A !important; }
+
+/* Wordsmith blog page (/wordsmith/) query loop */
+.kh-blog-subtitle {
+  text-align: center;
+  color: #B8C0CE !important;
+  max-width: 680px;
+  margin: 0 auto 36px !important;
+  font-size: 1.05rem;
+}
+.wp-block-query .wp-block-post-template.is-layout-grid {
+  gap: 28px;
+}
+.wp-block-query .wp-block-post {
+  background-color: #171A21;
+  border: 1px solid #2A2F3A;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s ease;
+}
+.wp-block-query .wp-block-post:hover {
+  border-color: #3A4150;
+}
+.wp-block-query .wp-block-post-featured-image {
+  width: 100%;
+  margin: 0;
+}
+.wp-block-query .wp-block-post-featured-image a {
+  display: block;
+}
+.wp-block-query .wp-block-post-featured-image img {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+}
+.wp-block-query .wp-block-post-title {
+  padding: 16px 18px 0;
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+.wp-block-query .wp-block-post-title a {
+  color: #F8F9FA !important;
+}
+.wp-block-query .wp-block-post-title a:hover {
+  color: #F08A8A !important;
+}
+.wp-block-query .wp-block-post-date,
+.wp-block-query .wp-block-post-date time {
+  color: #9AA3B2 !important;
+  font-size: 0.85rem;
+}
+.wp-block-query .wp-block-post-date {
+  padding: 0 18px;
+  margin: 0 0 8px;
+}
+.wp-block-query .wp-block-post-excerpt {
+  color: #D5D9E2;
+  line-height: 1.6;
+  padding: 0 18px 20px;
+  margin: 0;
+}
+.wp-block-query .wp-block-post-excerpt p {
+  color: #D5D9E2;
+  margin: 0 0 8px;
+}
+.wp-block-query .wp-block-post-excerpt__more-link {
+  color: #F08A8A !important;
+}
+.wp-block-query .wp-block-post-excerpt__more-link:hover {
+  color: #FFB3B3 !important;
+}
+.wp-block-query-pagination {
+  margin-top: 36px;
+  gap: 10px;
+  align-items: center;
+}
+.wp-block-query-pagination a {
+  color: #F08A8A !important;
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+.wp-block-query-pagination a:hover {
+  color: #FFB3B3 !important;
+}
+.wp-block-query-pagination-numbers .page-numbers.current {
+  background-color: #C93B3B;
+  color: #FFFFFF !important;
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+
+/* ===== Sticky top menu, enlarged flipped covers, layering (Dec 23, 2026) ===== */
+
+/* Sticky top menu (desktop + mobile Blocksy headers).
+   The mobile off-canvas drawer (#offcanvas, z-index 999999) sits outside #main-container,
+   so it still opens above the sticky header. */
+header#header.ct-header {
+  position: sticky;
+  top: var(--admin-bar, 0px);
+  z-index: 999;
+  background-color: rgba(15, 17, 21, 0.92);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+header#header.ct-header [data-row] {
+  background-color: transparent !important;
+  border-bottom: none !important;
+}
+body.admin-bar header#header.ct-header { top: 32px; }
+@media (max-width: 782px) {
+  body.admin-bar header#header.ct-header { top: 46px; }
+}
+@media (max-width: 600px) {
+  /* WP admin bar is absolute (scrolls away) on small screens */
+  body.admin-bar header#header.ct-header { top: 0; }
+}
+/* Compact sticky header height on desktop */
+@media (min-width: 1000px) {
+  header#header.ct-header [data-device="desktop"] [data-row] > .ct-container,
+  header#header.ct-header [data-device="desktop"] [data-row] [data-column] {
+    min-height: 72px !important;
+  }
+}

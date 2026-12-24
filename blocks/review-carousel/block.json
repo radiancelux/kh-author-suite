@@ -1,0 +1,17 @@
+{
+  "apiVersion": 3,
+  "name": "kh-author-suite/review-carousel",
+  "title": "Review Carousel",
+  "category": "widgets",
+  "icon": "star-filled",
+  "description": "Reader review carousel. Defaults to short verbatim pull quotes.",
+  "textdomain": "kh-author-suite",
+  "supports": { "html": false },
+  "attributes": {
+    "mode": { "type": "string", "default": "" },
+    "amazon": { "type": "string", "default": "" },
+    "goodreads": { "type": "string", "default": "" },
+    "amazonLabel": { "type": "string", "default": "" },
+    "goodreadsLabel": { "type": "string", "default": "" }
+  }
+}

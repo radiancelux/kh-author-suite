@@ -1,0 +1,57 @@
+/**
+ * KH Author Suite — KDP full-wrap slices for the 3D book block.
+ *
+ * One wrap image is cropped with CSS custom properties. No image processing.
+ */
+
+.kh-book-3d-block {
+	text-align: center;
+}
+
+.kh-book-3d-title {
+	margin: 0 0 12px;
+	font-weight: 700;
+}
+
+.kh-book-3d-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	justify-content: center;
+	margin-top: 14px;
+}
+
+.kh-3d-book.kh-kdp-wrap .kh-book-front,
+.kh-3d-book.kh-kdp-wrap .kh-book-back {
+	width: calc(var(--book-h) * var(--kdp-trim-w) / var(--kdp-trim-h));
+	overflow: hidden;
+}
+
+.kh-3d-book.kh-kdp-wrap .kh-book-front img,
+.kh-3d-book.kh-kdp-wrap .kh-book-back img {
+	position: absolute;
+	display: block;
+	height: calc(var(--book-h) * var(--kdp-full-h) / var(--kdp-trim-h));
+	width: calc(var(--book-h) * var(--kdp-full-w) / var(--kdp-trim-h));
+	max-width: none;
+	top: calc(-1 * var(--book-h) * var(--kdp-bleed) / var(--kdp-trim-h));
+}
+
+.kh-3d-book.kh-kdp-wrap .kh-book-front img {
+	left: calc(-1 * var(--book-h) * var(--kdp-front-x) / var(--kdp-trim-h));
+}
+
+.kh-3d-book.kh-kdp-wrap .kh-book-back img {
+	left: calc(-1 * var(--book-h) * var(--kdp-bleed) / var(--kdp-trim-h));
+	object-fit: fill;
+}
+
+.kh-3d-book.kh-kdp-wrap .kh-book-spine {
+	background-repeat: no-repeat;
+	background-size:
+		calc(var(--book-h) * var(--kdp-full-w) / var(--kdp-trim-h))
+		calc(var(--book-h) * var(--kdp-full-h) / var(--kdp-trim-h));
+	background-position:
+		calc(-1 * var(--book-h) * var(--kdp-spine-x) / var(--kdp-trim-h))
+		calc(-1 * var(--book-h) * var(--kdp-bleed) / var(--kdp-trim-h));
+}
