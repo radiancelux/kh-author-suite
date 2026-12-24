@@ -163,12 +163,6 @@ class KH_Author_Suite_Helpers {
 	}
 
 	/**
-	 * Build a unique HTML id from a preferred value or a prefix.
-	 *
-	 * @param string $preferred Preferred id.
-	 * @param string $prefix    Fallback prefix.
-	 */
-	/**
 	 * Find the neighbor index in an ordered ID list.
 	 *
 	 * @param int[] $ordered_ids Ordered post IDs.
@@ -187,6 +181,12 @@ class KH_Author_Suite_Helpers {
 		return (int) $ordered_ids[ $target ];
 	}
 
+	/**
+	 * Build a unique HTML id from a preferred value or a prefix.
+	 *
+	 * @param string $preferred Preferred id.
+	 * @param string $prefix    Fallback prefix.
+	 */
 	public static function unique_id( string $preferred, string $prefix ): string {
 		$preferred = preg_replace( '/[^A-Za-z0-9_\-]/', '', $preferred ) ?? '';
 		if ( '' !== $preferred ) {

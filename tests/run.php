@@ -261,7 +261,7 @@ $dark = file_get_contents( $root . '/assets/css/dark-blocksy.css' );
 $needles = array(
 	$covers => array( '.kh-book-stage', '.kh-3d-book', '.kh-trilogy-stack', '#kh-flip-home-wt-1', '--kh-flip-scale' ),
 	$carousel => array( '.kh-reviews-shell', '.kh-reviews-carousel', '.kh-review-card--long', '.kh-rev-arrow' ),
-	$dark => array( 'header#header.ct-header', '--theme-palette-color-1', '.page-id-1046', 'body.kh-dark-blocksy .ct-menu-link' ),
+	$dark => array( 'header#header.ct-header', '--theme-palette-color-1', '.page-id-1046', 'body.kh-dark-blocksy .ct-header .ct-menu-link' ),
 );
 foreach ( $needles as $haystack => $list ) {
 	foreach ( $list as $needle ) {
