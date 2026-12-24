@@ -1,0 +1,12 @@
+{
+  "home": "/",
+  "bookDemo": "/book-demo/",
+  "reviews": "/reader-reviews/",
+  "trailer": "/book-trailer/",
+  "booksSeries": "/books-series/",
+  "scrollLab": "/scroll-lab/",
+  "heroPost": "/hero-demo-post/",
+  "storiesArchive": "/stories/",
+  "storySingle": "/stories/midnight-on-the-dock/",
+  "settings": "/wp-admin/options-general.php?page=kh-author-suite"
+}

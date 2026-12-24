@@ -12,6 +12,10 @@ node_modules/
 vendor/
 dist/
 *.zip
+/e2e-screenshots/
+/test-results/
+/playwright-report/
+/playground/seed-urls.runtime.json
 
 # Local env
 .env

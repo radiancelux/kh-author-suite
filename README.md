@@ -210,6 +210,24 @@ bash scripts/build-zip.sh
 
 `scripts/build-zip.sh` writes `dist/kh-author-suite.zip` and leaves out `.git`, tests, scripts, and GitHub workflow files.
 
+### Testing (WordPress Playground + Playwright)
+
+Local E2E uses **WordPress Playground** (PHP 8.2, SQLite, no Docker) with the **Blocksy** theme and seeded demo content only. Nothing contacts a live author site.
+
+```bash
+npm ci
+npx playwright install chromium
+npm run playground:assets   # optional if playground/assets already committed
+npm run wp:start            # interactive sandbox; CLI prints the local URL
+npm run test:e2e            # boots Playground, runs Playwright + axe-core, writes e2e-screenshots/
+```
+
+PHP smoke tests on hosts without a `php` binary:
+
+```bash
+docker run --rm -v "$PWD":/app -w /app php:8.3-cli php tests/run.php
+```
+
 Tagging `v*` runs `.github/workflows/release.yml`, which builds the zip and attaches it to the GitHub Release.
 
 ## Screenshots and usage notes
