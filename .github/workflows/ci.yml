@@ -33,6 +33,9 @@ jobs:
           node --check assets/js/book-covers.js
           node --check assets/js/accessibility.js
           node --check assets/js/review-carousel-block.js
+          node --check assets/js/rating-stars.js
+          node --check assets/js/trailer-video.js
+          node --check assets/js/trailer-video-block.js
 
       - name: Build installable zip
         run: bash scripts/build-zip.sh

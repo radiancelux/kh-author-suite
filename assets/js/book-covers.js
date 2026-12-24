@@ -8,6 +8,7 @@
 	'use strict';
 
 	var STAGE_SELECTOR = '.kh-book-stage, .kh-trilogy-stack';
+	var overlay = null;
 
 	function toggles() {
 		return Array.prototype.slice.call(document.querySelectorAll('.kh-flip-toggle'));
@@ -15,6 +16,37 @@
 
 	function stageFor(toggle) {
 		return toggle.closest ? toggle.closest(STAGE_SELECTOR) : null;
+	}
+
+	function anyOpen() {
+		return toggles().some(function (toggle) {
+			return toggle.checked;
+		});
+	}
+
+	function ensureOverlay() {
+		if (overlay) {
+			return overlay;
+		}
+		overlay = document.createElement('div');
+		overlay.className = 'kh-flip-overlay';
+		overlay.setAttribute('aria-hidden', 'true');
+		overlay.hidden = true;
+		document.body.appendChild(overlay);
+		overlay.addEventListener('click', function (event) {
+			event.preventDefault();
+			event.stopPropagation();
+			closeAll(null);
+		});
+		return overlay;
+	}
+
+	function syncOverlay() {
+		var node = ensureOverlay();
+		var open = anyOpen();
+		node.hidden = !open;
+		node.classList.toggle('is-active', open);
+		document.body.classList.toggle('kh-book-flipped', open);
 	}
 
 	function closeToggle(toggle) {
@@ -29,6 +61,7 @@
 				closeToggle(toggle);
 			}
 		});
+		syncOverlay();
 	}
 
 	function closeOpenBooksOutside(target) {
@@ -41,6 +74,7 @@
 				closeToggle(toggle);
 			}
 		});
+		syncOverlay();
 	}
 
 	document.addEventListener('change', function (event) {
@@ -50,10 +84,15 @@
 		}
 		if (toggle.checked) {
 			closeAll(toggle);
+			return;
 		}
+		syncOverlay();
 	});
 
 	document.addEventListener('click', function (event) {
+		if (event.target && event.target.classList && event.target.classList.contains('kh-flip-overlay')) {
+			return;
+		}
 		closeOpenBooksOutside(event.target);
 	});
 
@@ -62,4 +101,10 @@
 			closeAll(null);
 		}
 	});
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', syncOverlay);
+	} else {
+		syncOverlay();
+	}
 })();

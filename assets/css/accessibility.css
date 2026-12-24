@@ -17,6 +17,7 @@ body.kh-a11y textarea:focus-visible,
 body.kh-a11y select:focus-visible,
 body.kh-a11y iframe:focus-visible,
 body.kh-a11y video:focus-visible,
+body.kh-a11y .kh-trailer-play-overlay:focus-visible,
 body.kh-a11y .wp-block-embed:focus-visible {
 	outline: 3px solid #ffb3b3 !important;
 	outline-offset: 3px !important;

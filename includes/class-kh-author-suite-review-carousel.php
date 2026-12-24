@@ -54,6 +54,7 @@ class KH_Author_Suite_Review_Carousel {
 	public function hooks(): void {
 		add_shortcode( 'kh_review_carousel', array( $this, 'render_carousel' ) );
 		add_shortcode( 'kh_review', array( $this, 'render_review' ) );
+		add_shortcode( 'kh_rating_summary', array( $this, 'render_rating_summary' ) );
 		add_filter( 'body_class', array( $this, 'body_class' ) );
 	}
 
@@ -323,6 +324,66 @@ class KH_Author_Suite_Review_Carousel {
 				<p class="kh-review-attr"><?php echo esc_html( $review['attr'] ); ?></p>
 			<?php endif; ?>
 		</div>
+		<?php
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Render a fractional rating summary.
+	 *
+	 * Attributes: rating, goodreads, series, url, amazon_label.
+	 *
+	 * @param array<string, string>|string $atts Shortcode attributes.
+	 */
+	public function render_rating_summary( array|string $atts ): string {
+		$atts = shortcode_atts(
+			array(
+				'rating'       => '',
+				'goodreads'    => '',
+				'series'       => '',
+				'url'          => '',
+				'amazon_label' => '',
+			),
+			is_array( $atts ) ? $atts : array(),
+			'kh_rating_summary'
+		);
+
+		$rating = (float) $atts['rating'];
+		if ( $rating <= 0 ) {
+			return '';
+		}
+		$rating    = max( 0, min( 5, $rating ) );
+		$goodreads = '' !== $atts['goodreads'] ? (float) $atts['goodreads'] : 0.0;
+		$series    = ! empty( $atts['series'] ) && '0' !== (string) $atts['series'];
+		$url       = esc_url( $atts['url'] );
+		$fill      = ( $rating / 5 ) * 100;
+
+		$amazon_label = sanitize_text_field( $atts['amazon_label'] );
+		if ( '' === $amazon_label ) {
+			$amazon_label = $series
+				? __( 'out of 5 stars across the trilogy on Amazon', 'kh-author-suite' )
+				: __( 'out of 5 stars on Amazon', 'kh-author-suite' );
+		}
+
+		$classes = 'kh-rating-summary' . ( $series ? ' kh-home-trilogy-rating' : '' );
+
+		ob_start();
+		?>
+		<p class="<?php echo esc_attr( $classes ); ?>" style="--kh-rating: <?php echo esc_attr( (string) $rating ); ?>;">
+			<?php if ( '' !== $url ) : ?>
+				<a class="kh-rating-jump" href="<?php echo esc_url( $url ); ?>">
+			<?php endif; ?>
+			<span class="kh-stars kh-stars-frac" aria-hidden="true">★★★★★<span class="kh-stars-fill" style="width: <?php echo esc_attr( (string) $fill ); ?>%;">★★★★★</span></span>
+			<strong><?php echo esc_html( (string) $rating ); ?></strong>
+			<?php echo esc_html( ' ' . $amazon_label ); ?>
+			<?php if ( $goodreads > 0 ) : ?>
+				· <strong><?php echo esc_html( (string) $goodreads ); ?></strong>
+				<?php echo esc_html__( ' average on Goodreads', 'kh-author-suite' ); ?>
+			<?php endif; ?>
+			<?php if ( '' !== $url ) : ?>
+				</a>
+			<?php endif; ?>
+		</p>
 		<?php
 		return (string) ob_get_clean();
 	}

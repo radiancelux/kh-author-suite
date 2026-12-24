@@ -12,7 +12,8 @@ Open-source WordPress plugin for author sites. It packages the dark-mode Blocksy
 | --- | --- |
 | Dark-Mode Blocksy & Sticky Header | Site-wide dark palette, sticky translucent header, forms, blog cards, and footer colors |
 | 3D Interactive Book Covers | Hover reveals the spine; click or tap flips to the back cover. Includes the 3D Book Cover block for one Amazon KDP full-wrap file |
-| Reader Review Carousel | Horizontal slide transitions, borderless side arrows, pause on hover, resume after a manual click, and a See more toggle only when a review actually overflows |
+| Reader Review Carousel | Horizontal slide transitions, borderless side arrows, pause on hover, resume after a manual click, and fractional rating stars in summary bars |
+| Trailer Video | Full-frame play overlay over a book trailer; native controls take over after playback starts |
 | Short Story E-Reader | `kh_short_story` posts with a distraction-friendly reading view, themes, type controls, progress, and resume |
 
 Every module can be turned off under **Settings → KH Author Suite**. All modules start enabled.
@@ -79,7 +80,7 @@ You do not need to rewrite those pages to use shortcodes.
 
 Raw `.kh-book-stage` HTML from the original site continues to work with the same CSS.
 
-Click a cover to flip it. Click the same cover again, click outside the book, or press Escape to return to the front. Opening another book closes the one that was already flipped.
+Click a cover to flip it. Click the same cover again, click outside the book, or press Escape to return to the front. Opening another book closes the one that was already flipped. While a back cover is open, an invisible full-screen overlay catches outside clicks so links under the enlarged cover are not activated.
 
 ## Gutenberg block: 3D Book Cover
 
@@ -133,6 +134,21 @@ The carousel interval default is **4500 ms** and can be changed in settings. Exi
 In **Settings → KH Author Suite** you can switch pull-quote mode off to restore expandable full quotes with See more. Review counts stay hidden unless **Show review counts** is enabled.
 
 **Accessibility Enhancements** is on by default. It adds visible focus rings, stronger form-field borders, underlined footer links, reduced-motion behavior, and cleaner labels on book and carousel controls.
+
+Rating summary bars use fractional gold stars. Individual review cards stay at full stars.
+
+```
+[kh_rating_summary rating="4.5" goodreads="4.08" url="#reader-reviews"]
+[kh_rating_summary rating="4.5" goodreads="4.23" series="1" url="/books/#war-torn-trilogy"]
+```
+
+Existing `.kh-rating-summary` markup is upgraded automatically from the numeric rating beside the stars.
+
+## Trailer Video
+
+Insert the **Trailer Video** block and choose a video plus optional poster, title, and caption. The public page shows a white play triangle over the poster. Clicking the frame starts unmuted playback and hides the overlay until the video ends.
+
+Existing `.kh-trailer-wrap` markup, and ordinary Video blocks, get the same overlay automatically.
 
 Keyboard: focus the carousel and use Left / Right arrows. If the visitor prefers reduced motion, reviews stack instead of sliding.
 

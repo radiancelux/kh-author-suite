@@ -396,6 +396,18 @@
   }
 }
 
+/* Invisible full-screen catcher while a back cover is flipped open. */
+.kh-flip-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 880;
+	background: transparent;
+	display: none;
+}
+.kh-flip-overlay.is-active {
+	display: block;
+}
+
 /* [kh_book_cover] shortcode wrapper — existing raw .kh-book-stage markup is unchanged */
 .kh-book-cover-block {
   text-align: center;

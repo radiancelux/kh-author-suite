@@ -120,6 +120,14 @@ class KH_Author_Suite_Assets {
 					'interval' => (int) $settings->get( 'carousel_interval' ),
 				)
 			);
+
+			wp_enqueue_script(
+				'kh-author-suite-rating-stars',
+				KH_AUTHOR_SUITE_URL . 'assets/js/rating-stars.js',
+				array(),
+				KH_Author_Suite_Helpers::asset_version( 'assets/js/rating-stars.js' ),
+				true
+			);
 		}
 
 		if ( $settings->enabled( 'enable_short_stories' ) && ( is_singular( 'kh_short_story' ) || is_post_type_archive( 'kh_short_story' ) ) ) {

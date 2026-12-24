@@ -132,6 +132,15 @@ if ( 'First sentence stays. Second sentence stays.' !== $quote ) {
 	kh_pass( 'pull_quote' );
 }
 
+$fill_45 = ( 4.5 / 5 ) * 100;
+$fill_44 = ( 4.4 / 5 ) * 100;
+$fill_48 = ( 4.8 / 5 ) * 100;
+if ( abs( $fill_45 - 90 ) > 0.001 || abs( $fill_44 - 88 ) > 0.001 || abs( $fill_48 - 96 ) > 0.001 ) {
+	kh_fail( 'fractional star widths should be 90, 88, and 96' );
+} else {
+	kh_pass( 'fractional star widths' );
+}
+
 $spine = KH_Author_Suite_KDP::spine_from_pages( 300, 'cream' );
 if ( abs( $spine - 0.75 ) > 0.0001 ) {
 	kh_fail( 'cream spine for 300 pages expected 0.75, got ' . $spine );

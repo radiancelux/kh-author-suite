@@ -1,0 +1,16 @@
+{
+  "apiVersion": 3,
+  "name": "kh-author-suite/trailer-video",
+  "title": "Trailer Video",
+  "category": "media",
+  "icon": "video-alt3",
+  "description": "Book trailer with a full-frame play overlay and native controls after playback starts.",
+  "textdomain": "kh-author-suite",
+  "supports": { "html": false, "align": [ "wide", "full" ] },
+  "attributes": {
+    "src": { "type": "string", "default": "" },
+    "poster": { "type": "string", "default": "" },
+    "title": { "type": "string", "default": "" },
+    "caption": { "type": "string", "default": "" }
+  }
+}
