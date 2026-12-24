@@ -18,6 +18,14 @@ Open-source WordPress plugin for author sites. It packages the dark-mode Blocksy
 
 Every module can be turned off under **Settings → KH Author Suite**. All modules start enabled.
 
+Optional polish, also on by default:
+
+- Auto-hide the sticky header on scroll down, and reveal it on scroll up
+- Uncropped single-post featured-image hero
+- Books & Series column alignment via `.kh-books-series-cols` or the matching Columns block style
+
+See [CHANGELOG.md](CHANGELOG.md).
+
 ## Installation
 
 ### From a release zip
@@ -192,6 +200,7 @@ Use **Order** (page attributes) to control previous/next sequence. If Order is u
 
 ```bash
 php tests/run.php
+node tests/header-autohide.test.js
 node --check assets/js/review-carousel.js
 node --check assets/js/ereader.js
 node --check assets/js/book-3d-block.js

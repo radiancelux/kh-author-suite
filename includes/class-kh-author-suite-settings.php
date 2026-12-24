@@ -56,6 +56,10 @@ class KH_Author_Suite_Settings {
 			'show_review_count'       => 0,
 			'carousel_interval'       => 4500,
 			'stories_slug'            => 'stories',
+			'enable_header_autohide'  => 1,
+			'header_selector'         => 'header#header.ct-header, .site-header',
+			'enable_post_hero'        => 1,
+			'enable_books_series_cols'=> 1,
 		);
 	}
 
@@ -155,6 +159,10 @@ class KH_Author_Suite_Settings {
 		$clean['show_review_count']      = KH_Author_Suite_Helpers::sanitize_toggle( $input['show_review_count'] ?? 0 );
 		$clean['carousel_interval']      = KH_Author_Suite_Helpers::sanitize_interval( $input['carousel_interval'] ?? 4500 );
 		$clean['stories_slug']           = KH_Author_Suite_Helpers::sanitize_slug( $input['stories_slug'] ?? 'stories' );
+		$clean['enable_header_autohide'] = KH_Author_Suite_Helpers::sanitize_toggle( $input['enable_header_autohide'] ?? 0 );
+		$clean['header_selector']        = KH_Author_Suite_Site_Polish::sanitize_selector( $input['header_selector'] ?? '' );
+		$clean['enable_post_hero']       = KH_Author_Suite_Helpers::sanitize_toggle( $input['enable_post_hero'] ?? 0 );
+		$clean['enable_books_series_cols'] = KH_Author_Suite_Helpers::sanitize_toggle( $input['enable_books_series_cols'] ?? 0 );
 
 		$slug_changed    = (string) $previous['stories_slug'] !== (string) $clean['stories_slug'];
 		$module_changed  = (int) $previous['enable_short_stories'] !== (int) $clean['enable_short_stories'];
@@ -270,6 +278,24 @@ class KH_Author_Suite_Settings {
 									<?php echo esc_html__( 'Accessibility Enhancements', 'kh-author-suite' ); ?>
 								</label>
 								<p class="description"><?php echo esc_html__( 'WCAG 2.1 AA helpers: visible focus rings, stronger form borders, underlined footer links, reduced-motion support, and cleaner ARIA on books and carousels.', 'kh-author-suite' ); ?></p>
+
+								<label>
+									<input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[enable_header_autohide]" value="1" <?php checked( (int) $settings['enable_header_autohide'], 1 ); ?> />
+									<?php echo esc_html__( 'Auto-Hide Sticky Header', 'kh-author-suite' ); ?>
+								</label>
+								<p class="description"><?php echo esc_html__( 'Hide the sticky header when scrolling down, and reveal it when scrolling up or near the top. Stays visible for keyboard focus, open menus, and reduced motion.', 'kh-author-suite' ); ?></p>
+
+								<label>
+									<input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[enable_post_hero]" value="1" <?php checked( (int) $settings['enable_post_hero'], 1 ); ?> />
+									<?php echo esc_html__( 'Uncropped Single-Post Hero', 'kh-author-suite' ); ?>
+								</label>
+								<p class="description"><?php echo esc_html__( 'Show the featured image at its natural aspect ratio, with the title on the image and the meta row centered below it.', 'kh-author-suite' ); ?></p>
+
+								<label>
+									<input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[enable_books_series_cols]" value="1" <?php checked( (int) $settings['enable_books_series_cols'], 1 ); ?> />
+									<?php echo esc_html__( 'Aligned Books & Series Columns', 'kh-author-suite' ); ?>
+								</label>
+								<p class="description"><?php echo esc_html__( 'Keep book and series cards top-aligned and pin each column’s buttons to the bottom. Use the kh-books-series-cols class or the Books & Series columns block style.', 'kh-author-suite' ); ?></p>
 							</fieldset>
 						</td>
 					</tr>
@@ -290,6 +316,21 @@ class KH_Author_Suite_Settings {
 								</label>
 								<p class="description"><?php echo esc_html__( 'Off by default. When enabled, the carousel shows the current review number, such as 1 / 4.', 'kh-author-suite' ); ?></p>
 							</fieldset>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">
+							<label for="kh-header-selector"><?php echo esc_html__( 'Header selector', 'kh-author-suite' ); ?></label>
+						</th>
+						<td>
+							<input
+								type="text"
+								id="kh-header-selector"
+								name="<?php echo esc_attr( self::OPTION ); ?>[header_selector]"
+								value="<?php echo esc_attr( (string) $settings['header_selector'] ); ?>"
+								class="regular-text"
+							/>
+							<p class="description"><?php echo esc_html__( 'CSS selector for the sticky header. Default: header#header.ct-header, .site-header', 'kh-author-suite' ); ?></p>
 						</td>
 					</tr>
 					<tr>

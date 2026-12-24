@@ -78,6 +78,7 @@ class KH_Author_Suite_Plugin {
 		}
 
 		KH_Author_Suite_Trailer::instance()->hooks();
+		KH_Author_Suite_Site_Polish::instance()->hooks();
 
 		if ( $settings->enabled( 'enable_short_stories' ) ) {
 			KH_Author_Suite_Short_Stories::instance()->hooks();

@@ -85,6 +85,7 @@ if ( ! function_exists( 'sanitize_title' ) ) {
 
 require_once $root . '/includes/class-kh-author-suite-helpers.php';
 require_once $root . '/includes/class-kh-author-suite-kdp.php';
+require_once $root . '/includes/class-kh-author-suite-site-polish.php';
 
 $words = KH_Author_Suite_Helpers::word_count( '<p>One two three four.</p>' );
 if ( 4 !== $words ) {
@@ -139,6 +140,25 @@ if ( abs( $fill_45 - 90 ) > 0.001 || abs( $fill_44 - 88 ) > 0.001 || abs( $fill_
 	kh_fail( 'fractional star widths should be 90, 88, and 96' );
 } else {
 	kh_pass( 'fractional star widths' );
+}
+
+if ( 'header#header.ct-header, .site-header' !== KH_Author_Suite_Site_Polish::sanitize_selector( '' ) ) {
+	kh_fail( 'empty header selector should fall back to the default' );
+} elseif ( 'header#header.ct-header, .site-header' !== KH_Author_Suite_Site_Polish::sanitize_selector( 'header{color:red}' ) ) {
+	kh_fail( 'unsafe header selector should fall back to the default' );
+} elseif ( '.site-header' !== KH_Author_Suite_Site_Polish::sanitize_selector( '.site-header' ) ) {
+	kh_fail( 'safe header selector should be kept' );
+} else {
+	kh_pass( 'header selector sanitization' );
+}
+
+$node = array();
+$code = 0;
+exec( 'node ' . escapeshellarg( $root . '/tests/header-autohide.test.js' ) . ' 2>&1', $node, $code );
+if ( 0 !== $code ) {
+	kh_fail( 'header autohide JS tests: ' . implode( ' ', $node ) );
+} else {
+	kh_pass( 'header autohide JS tests' );
 }
 
 $spine = KH_Author_Suite_KDP::spine_from_pages( 300, 'cream' );

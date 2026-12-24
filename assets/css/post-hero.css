@@ -1,0 +1,159 @@
+/**
+ * KH Author Suite — uncropped single-post hero.
+ */
+
+.single-post .hero-section[data-type="type-2"]:has(> figure) {
+	width: calc(100% - 46px);
+	max-width: 750px;
+	margin: 28px auto 0;
+	min-height: 0 !important;
+	height: auto !important;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	background-color: transparent !important;
+}
+
+.single-post .hero-section[data-type="type-2"]:has(> figure) > figure {
+	grid-area: 1 / 1;
+	position: relative !important;
+	inset: auto !important;
+	width: 100%;
+	height: auto !important;
+	margin: 0;
+	border-radius: 12px;
+	overflow: hidden;
+	z-index: 1;
+}
+
+.single-post .hero-section[data-type="type-2"]:has(> figure) > figure .ct-media-container {
+	display: block !important;
+	position: relative !important;
+	width: 100%;
+	height: auto !important;
+	aspect-ratio: auto !important;
+}
+
+.single-post .hero-section[data-type="type-2"]:has(> figure) > figure .ct-media-container::after,
+.single-post .hero-section[data-type="type-2"]:has(> figure) > figure .ct-media-container::before {
+	display: none !important;
+	content: none !important;
+}
+
+.single-post .hero-section[data-type="type-2"]:has(> figure) > figure img {
+	display: block;
+	width: 100% !important;
+	height: auto !important;
+	max-width: 100%;
+	object-fit: initial !important;
+	aspect-ratio: auto !important;
+}
+
+.single-post .hero-section[data-type="type-2"]:has(> figure) > figure::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 55%;
+	background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.65) 55%, rgba(0, 0, 0, 0) 100%);
+	pointer-events: none;
+	z-index: 1;
+}
+
+.single-post .hero-section[data-type="type-2"]:has(> figure) > .entry-header {
+	display: contents;
+}
+
+.single-post .hero-section[data-type="type-2"]:has(> figure) > .entry-header > .page-title {
+	grid-area: 1 / 1;
+	align-self: end !important;
+	justify-self: stretch;
+	height: auto !important;
+	min-height: 0 !important;
+	position: relative;
+	z-index: 2;
+	margin: 0;
+	padding: 56px 28px 24px 28px;
+	color: #ffffff !important;
+	text-align: left;
+	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75), 0 0 14px rgba(0, 0, 0, 0.45);
+	pointer-events: none;
+}
+
+.single-post .hero-section[data-type="type-2"]:has(> figure) > .entry-header > .entry-meta {
+	grid-area: 2 / 1;
+	margin: 16px 0 0 0 !important;
+	padding: 0;
+	color: #b8c0cc !important;
+	display: flex !important;
+	flex-wrap: wrap;
+	align-items: center !important;
+}
+
+.single-post .hero-section[data-type="type-2"]:has(> figure) > .entry-header > .entry-meta,
+.single-post .hero-section[data-type="type-2"]:has(> figure) > .entry-header > .entry-meta a,
+.single-post .hero-section[data-type="type-2"]:has(> figure) > .entry-header > .entry-meta .ct-meta-element-date {
+	color: #b8c0cc !important;
+}
+
+.single-post .hero-section[data-type="type-2"]:has(> figure) > .entry-header > .entry-meta .meta-author {
+	display: inline-flex;
+	align-items: center;
+}
+
+.single-post .hero-section[data-type="type-2"]:has(> figure) > .entry-header > .entry-meta > li {
+	display: inline-flex !important;
+	align-items: center !important;
+	vertical-align: middle !important;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+}
+
+.single-post .hero-section[data-type="type-2"]:has(> figure) > .entry-header > .entry-meta .meta-author > a.ct-media-container-static {
+	display: inline-flex !important;
+	align-items: center !important;
+	vertical-align: middle !important;
+	position: relative;
+	top: 0 !important;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+}
+
+.single-post .hero-section[data-type="type-2"]:has(> figure) > .entry-header > .entry-meta .meta-author img {
+	display: block !important;
+	vertical-align: middle !important;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+}
+
+.single-post .hero-section[data-type="type-2"]:has(> figure) > .entry-header > .entry-meta > li::before,
+.single-post .hero-section[data-type="type-2"]:has(> figure) > .entry-header > .entry-meta > li::after {
+	align-self: center !important;
+	vertical-align: middle !important;
+}
+
+/* Posts without a featured image keep a readable title block in the same column. */
+.single-post .hero-section[data-type="type-2"]:not(:has(> figure)) {
+	width: calc(100% - 46px);
+	max-width: 750px;
+	margin: 28px auto 0;
+	min-height: 0 !important;
+}
+
+@media (max-width: 689.98px) {
+	.single-post .hero-section[data-type="type-2"]:has(> figure) {
+		margin-top: 20px;
+	}
+
+	.single-post .hero-section[data-type="type-2"]:has(> figure) > figure {
+		border-radius: 10px;
+	}
+
+	.single-post .hero-section[data-type="type-2"]:has(> figure) > .entry-header > .page-title {
+		padding: 40px 18px 18px 18px;
+	}
+
+	.single-post .hero-section[data-type="type-2"]:has(> figure) > .entry-header > .entry-meta {
+		margin-top: 14px !important;
+	}
+}

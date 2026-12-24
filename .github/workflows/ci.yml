@@ -36,6 +36,8 @@ jobs:
           node --check assets/js/rating-stars.js
           node --check assets/js/trailer-video.js
           node --check assets/js/trailer-video-block.js
+          node --check assets/js/header-autohide.js
+          node tests/header-autohide.test.js
 
       - name: Build installable zip
         run: bash scripts/build-zip.sh
