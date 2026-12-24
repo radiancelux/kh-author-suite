@@ -27,6 +27,10 @@ copy_item "templates"
 copy_item "blocks"
 copy_item "languages"
 
+# Sandbox / E2E tooling is not part of the distributed plugin.
+rm -rf "$STAGE/playground" "$STAGE/e2e" "$STAGE/node_modules" "$STAGE/test-results" "$STAGE/playwright-report" "$STAGE/e2e-screenshots"
+rm -f "$STAGE/package.json" "$STAGE/package-lock.json" "$STAGE/playwright.config.ts" "$STAGE/tsconfig.json"
+
 # Drop editor leftovers if any slipped in.
 find "$STAGE" -name '.DS_Store' -delete
 find "$STAGE" -name '*.log' -delete

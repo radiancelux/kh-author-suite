@@ -1,0 +1,16 @@
+{
+  "name": "kh-author-suite",
+  "private": true,
+  "description": "Dev tooling: WordPress Playground sandbox and Playwright E2E for KH Author Suite",
+  "scripts": {
+    "wp:start": "node playground/wp-start.mjs",
+    "test:e2e": "playwright test",
+    "playground:assets": "python3 playground/scripts/generate-assets.py"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@playwright/test": "^1.49.1",
+    "@wp-playground/cli": "^1.0.0",
+    "typescript": "^5.7.2"
+  }
+}

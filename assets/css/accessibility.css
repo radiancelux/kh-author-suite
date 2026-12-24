@@ -52,6 +52,26 @@ body.kh-a11y footer a:hover {
 	color: #ffb3b3 !important;
 }
 
+/* Core comment form on dark Blocksy singles (hero demo post). */
+body.kh-a11y #reply-title,
+body.kh-a11y #commentform label,
+body.kh-a11y #email-notes,
+body.kh-a11y .required-field-message,
+body.kh-a11y .comment-form-author label,
+body.kh-a11y .comment-form-email label,
+body.kh-a11y .comment-form-url label,
+body.kh-a11y .comment-form-comment label,
+body.kh-a11y label[for="wp-comment-cookies-consent"] {
+	color: #f8f9fa !important;
+}
+
+body.kh-a11y #submit.comment-form__submit,
+body.kh-a11y #submit {
+	color: #12141a !important;
+	background-color: #f8f9fa !important;
+	border: 2px solid #f8f9fa !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	body.kh-a11y .kh-3d-book,
 	body.kh-a11y .kh-trilogy-stack .kh-stack-book,

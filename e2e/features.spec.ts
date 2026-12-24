@@ -1,0 +1,191 @@
+import { expect, test } from '@playwright/test';
+import { PageHygiene, shot } from './helpers/hygiene';
+import { gotoPath } from './helpers/navigation';
+import { paths } from './helpers/urls';
+
+test.describe('feature interactions', () => {
+  test('3D book hover, flip, overlay, and Escape', async ({ page }, testInfo) => {
+    const hygiene = new PageHygiene(page);
+    hygiene.attach();
+    await gotoPath(page, paths.bookDemo);
+
+    const toggle = page.locator('.kh-book-stage .kh-flip-toggle').first();
+    await expect(toggle).toBeAttached({ timeout: 60_000 });
+    const toggleId = await toggle.getAttribute('id');
+    expect(toggleId).toBeTruthy();
+    const book = page.locator(`label.kh-3d-book[for="${toggleId}"]`);
+    await book.scrollIntoViewIfNeeded();
+    await book.hover();
+    await shot(page, 'book-hover-spine.png');
+
+    await book.click();
+    await expect(toggle).toBeChecked();
+    const overlay = page.locator('.kh-flip-overlay');
+    await expect(overlay).toBeVisible();
+    await expect(page.locator('body')).toHaveClass(/kh-book-flipped/);
+    await shot(page, 'book-flipped-back.png');
+
+    const stage = page.locator('.kh-book-stage').first();
+    if (testInfo.project.name === 'mobile') {
+      const scale = await stage.evaluate((el) =>
+        parseFloat(getComputedStyle(el).getPropertyValue('--kh-flip-scale') || '1'),
+      );
+      // CSS targets ~90% viewport via --kh-flip-scale (~1.95 at mobile widths).
+      expect(scale).toBeGreaterThan(1.9);
+    } else {
+      const scale = await stage.evaluate((el) =>
+        parseFloat(getComputedStyle(el).getPropertyValue('--kh-flip-scale') || '1'),
+      );
+      expect(scale).toBeGreaterThan(1.2);
+    }
+
+    await page.keyboard.press('Escape');
+    await expect(toggle).not.toBeChecked();
+
+    await book.click();
+    await expect(toggle).toBeChecked();
+    if (testInfo.project.name === 'mobile') {
+      await page.keyboard.press('Escape');
+    } else {
+      await overlay.click({ position: { x: 12, y: 12 } });
+    }
+    await expect(toggle).not.toBeChecked();
+
+    hygiene.assertNoRuntimeErrors();
+  });
+
+  test('review carousel timing, arrows, and rating scroll', async ({ page }, testInfo) => {
+    await gotoPath(page, paths.reviews);
+    const shell = page.locator('.kh-reviews-shell').first();
+    await expect(shell).toBeVisible();
+    expect(await shell.getAttribute('data-interval')).toBe('4500');
+    await page.waitForFunction(() => !!document.querySelector('.kh-reviews-shell.kh-js'), { timeout: 60_000 });
+    await page.evaluate(() => {
+      const active = document.activeElement;
+      if (active && active instanceof HTMLElement) {
+        active.blur();
+      }
+      const car = document.querySelector('.kh-reviews-carousel');
+      if (car instanceof HTMLElement) {
+        car.removeAttribute('tabindex');
+        car.blur();
+      }
+    });
+
+    const readActiveQuote = () =>
+      page.evaluate(() => {
+        const quote = document.querySelector('.kh-review-card.kh-active .kh-review-quote');
+        return quote ? (quote.textContent || '').trim() : '';
+      });
+
+    expect(
+      await page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches),
+    ).toBe(false);
+    const startQuote = await readActiveQuote();
+    expect(startQuote.length).toBeGreaterThan(0);
+    await page.waitForTimeout(5500);
+    expect(await readActiveQuote()).not.toBe(startQuote);
+
+    if (testInfo.project.name === 'desktop') {
+      await shell.hover();
+      const pausedQuote = await readActiveQuote();
+      await page.waitForTimeout(2500);
+      expect(await readActiveQuote()).toBe(pausedQuote);
+      await page.evaluate(() => {
+        document.querySelector('.kh-reviews-shell')?.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
+      });
+      await page.waitForTimeout(300);
+    }
+
+    const beforeArrowQuote = await readActiveQuote();
+    await shell.locator('.kh-review-card.kh-active label.kh-rev-arrow.kh-rev-next').click();
+    await expect.poll(async () => readActiveQuote(), { timeout: 4_000 }).not.toEqual(beforeArrowQuote);
+    const afterArrowQuote = await readActiveQuote();
+    await page.waitForTimeout(5500);
+    expect(await readActiveQuote()).not.toBe(afterArrowQuote);
+
+    const rating = await page.locator('.kh-rating-summary').first().evaluate((el) => getComputedStyle(el).getPropertyValue('--kh-rating').trim());
+    expect(parseFloat(rating)).toBeCloseTo(4.5, 1);
+
+    await page.locator('a.kh-rating-jump').first().click();
+    await page.locator('#reader-reviews').scrollIntoViewIfNeeded();
+    await expect(page.locator('#reader-reviews')).toBeVisible();
+    await shot(page, 'carousel-after-nav.png');
+  });
+
+  test('trailer overlay opacity and playback', async ({ page }, testInfo) => {
+    await gotoPath(page, paths.trailer);
+    const overlay = page.locator('.kh-trailer-play-overlay').first();
+    await expect(overlay).toBeVisible();
+    if (testInfo.project.name === 'desktop') {
+      const badge = overlay.locator('.kh-trailer-play-badge svg').first();
+      const before = await badge.evaluate((el) => parseFloat(getComputedStyle(el).opacity));
+      await overlay.hover();
+      await page.waitForTimeout(200);
+      const after = await badge.evaluate((el) => parseFloat(getComputedStyle(el).opacity));
+      expect(after).toBeGreaterThan(before);
+    }
+    await shot(page, 'trailer-overlay.png');
+    await overlay.click();
+    await expect(overlay).toHaveClass(/is-playing/);
+    await shot(page, 'trailer-playing.png');
+  });
+
+  test('sticky header autohide', async ({ page }) => {
+    await gotoPath(page, paths.scrollLab);
+    const header = page.locator('header#header.ct-header, .site-header').first();
+    await page.evaluate(() => window.scrollTo(0, 1200));
+    await page.waitForTimeout(400);
+    await expect(header).toHaveClass(/kh-header-hidden/);
+    await shot(page, 'header-hidden.png');
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await page.waitForTimeout(400);
+    await expect(header).not.toHaveClass(/kh-header-hidden/);
+    await shot(page, 'header-revealed.png');
+  });
+
+  test('books and series column button baselines', async ({ page }, testInfo) => {
+    await gotoPath(page, paths.booksSeries);
+    if (testInfo.project.name === 'desktop') {
+      const bottoms = await page.locator('.kh-books-series-cols .wp-block-button__link').evaluateAll((links) =>
+        links.map((a) => Math.round(a.getBoundingClientRect().bottom)),
+      );
+      expect(bottoms.length).toBeGreaterThan(1);
+      expect(Math.max(...bottoms) - Math.min(...bottoms)).toBeLessThanOrEqual(2);
+    }
+    await shot(page, 'books-series-columns.png');
+  });
+
+  test('uncropped single-post hero layout', async ({ page }) => {
+    await gotoPath(page, paths.heroPost);
+    await expect(page.locator('h1.page-title, h1.entry-title').first()).toContainText('Hero Demo Post', { timeout: 30_000 });
+    const hero = page.locator('[data-prefix="single_blog_post"] .hero-section[data-type="type-2"], .single-post .hero-section[data-type="type-2"]').first();
+    await expect(hero).toBeVisible({ timeout: 60_000 });
+    const img = hero.locator('figure img').first();
+    const natural = await img.evaluate((el: HTMLImageElement) => el.naturalWidth / el.naturalHeight);
+    const rendered = await img.evaluate((el: HTMLImageElement) => {
+      const r = el.getBoundingClientRect();
+      return { ratio: r.width / r.height, objectFit: getComputedStyle(el).objectFit };
+    });
+    expect(natural).toBeGreaterThan(0);
+    expect(Math.abs(natural - rendered.ratio)).toBeLessThan(0.15);
+    expect(rendered.objectFit).not.toBe('cover');
+
+    const titleBox = await hero.locator('.page-title').boundingBox();
+    const figureBox = await hero.locator('figure').boundingBox();
+    if (titleBox && figureBox) {
+      expect(titleBox.y + titleBox.height).toBeLessThanOrEqual(figureBox.y + figureBox.height + 4);
+      expect(titleBox.x).toBeGreaterThanOrEqual(figureBox.x - 4);
+    }
+    await shot(page, 'single-post-hero.png');
+  });
+
+  test('short story e-reader chrome', async ({ page }) => {
+    const hygiene = new PageHygiene(page);
+    hygiene.attach();
+    await gotoPath(page, paths.storySingle);
+    await expect(page.locator('.kh-ereader')).toBeVisible();
+    await expect(page.locator('.kh-ereader-toolbar')).toBeVisible();
+    hygiene.assertNoRuntimeErrors();
+  });
+});

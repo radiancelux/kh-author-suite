@@ -169,13 +169,11 @@ class KH_Author_Suite_Settings {
 
 		if ( $slug_changed || $module_changed ) {
 			update_option( 'kh_author_suite_stories_slug', $clean['stories_slug'] );
-			// Flush after the option is stored so the next request sees the new slug.
-			add_action(
-				'shutdown',
-				static function () {
-					flush_rewrite_rules( false );
-				}
-			);
+			if ( (int) $clean['enable_short_stories'] === 1 && class_exists( KH_Author_Suite_Short_Stories::class ) ) {
+				KH_Author_Suite_Short_Stories::register_post_type();
+			}
+			delete_option( 'rewrite_rules' );
+			flush_rewrite_rules( true );
 		}
 
 		$this->cache = $clean;

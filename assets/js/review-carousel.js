@@ -136,10 +136,21 @@
 		var pending = null;
 		var hover = false;
 		var focus = false;
+		var radios = shell.querySelectorAll('.kh-rev-radio');
+
+		function syncRadio() {
+			if (!radios.length) {
+				return;
+			}
+			Array.prototype.forEach.call(radios, function (radio, i) {
+				radio.checked = i === idx;
+			});
+		}
 
 		cards.forEach(function (card, i) {
 			card.classList.toggle('kh-active', i === 0);
 		});
+		syncRadio();
 
 		function expanded() {
 			return !!car.querySelector('.kh-review-more-toggle:checked');
@@ -187,6 +198,7 @@
 				cur.classList.remove('kh-slide', 'kh-exit-left', 'kh-exit-right');
 				nxt.classList.remove('kh-slide');
 				busy = false;
+				syncRadio();
 				syncSeeMore(nxt);
 				if (pending) {
 					var queued = pending;
@@ -228,16 +240,23 @@
 			}
 		});
 
-		shell.addEventListener('mouseenter', function () {
-			hover = true;
-			stop();
-		});
-		shell.addEventListener('mouseleave', function () {
-			hover = false;
-			start();
-		});
+		if (!window.matchMedia || window.matchMedia('(hover: hover)').matches) {
+			shell.addEventListener('mouseenter', function () {
+				hover = true;
+				stop();
+			});
+			shell.addEventListener('mouseleave', function () {
+				hover = false;
+				start();
+			});
+		}
 		car.addEventListener('focusin', function (e) {
-			if (e.target && e.target.matches && e.target.matches(':focus-visible')) {
+			if (
+				e.target &&
+				e.target.matches &&
+				e.target.matches(':focus-visible') &&
+				!( e.target.closest && e.target.closest('.kh-rev-arrow') )
+			) {
 				focus = true;
 				stop();
 			}
