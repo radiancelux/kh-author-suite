@@ -36,6 +36,9 @@
 		}
 		var toggle = card.querySelector('.kh-review-more-toggle');
 		var btn = card.querySelector('.kh-review-more-btn');
+		if (toggle && !toggle.getAttribute('aria-label')) {
+			toggle.setAttribute('aria-label', 'See more');
+		}
 		if (toggle && btn) {
 			return;
 		}
@@ -45,6 +48,7 @@
 			toggle.type = 'checkbox';
 			toggle.className = 'kh-review-more-toggle';
 			toggle.id = id;
+			toggle.setAttribute('aria-label', 'See more');
 			card.insertBefore(toggle, quote);
 		}
 		if (!btn) {
@@ -53,7 +57,7 @@
 			btn.setAttribute('for', toggle.id);
 			var sr = document.createElement('span');
 			sr.className = 'screen-reader-text';
-			sr.textContent = 'Toggle full review text';
+			sr.textContent = 'See more';
 			btn.appendChild(sr);
 			if (quote.nextSibling) {
 				card.insertBefore(btn, quote.nextSibling);

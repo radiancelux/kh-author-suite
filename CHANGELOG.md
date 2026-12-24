@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- Collapse child chapters by default on the All Short Stories admin list, with an accessible expand/collapse toggle, search/filter auto-expand, Quick Edit expansion, and bulk-action-safe collapsed checkboxes.
+- Show combined chapter count and reading time on parent stories in the admin Reading time column (e.g., `3 ch · 12 min`); standalone stories keep their own estimate.
+- Underline Blocksy footer menu links (`#footer-menu .ct-menu-link`) alongside copyright links, and give review-card “See more” checkboxes a valid accessible name for axe-core.
+
 ## 1.1.0
 
 - Fix WCAG 2.1 AA contrast regressions by loading dark Blocksy and accessibility styles after Blocksy Customizer inline palette CSS, with stronger header menu and comment-form overrides.

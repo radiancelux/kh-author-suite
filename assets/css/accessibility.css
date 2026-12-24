@@ -60,10 +60,18 @@ body.kh-a11y.kh-dark-blocksy .ct-footer .ct-link-destination:focus-visible {
 
 body.kh-a11y.kh-dark-blocksy .ct-footer-copyright a,
 body.kh-a11y.kh-dark-blocksy .ct-footer-copyright a:hover,
-body.kh-a11y.kh-dark-blocksy .ct-footer-copyright a:focus-visible {
+body.kh-a11y.kh-dark-blocksy .ct-footer-copyright a:focus-visible,
+body.kh-a11y.kh-dark-blocksy #footer-menu .ct-menu-link,
+body.kh-a11y.kh-dark-blocksy #footer-menu .ct-menu-link:hover,
+body.kh-a11y.kh-dark-blocksy #footer-menu .ct-menu-link:focus-visible {
 	color: #f8f9fa !important;
 	text-decoration: underline !important;
 	text-underline-offset: 3px;
+}
+
+body.kh-a11y.kh-dark-blocksy #footer-menu .ct-menu-link:hover,
+body.kh-a11y.kh-dark-blocksy #footer-menu .ct-menu-link:focus-visible {
+	color: #ffb3b3 !important;
 }
 
 /* Core comment form on dark Blocksy singles (hero demo post). */
