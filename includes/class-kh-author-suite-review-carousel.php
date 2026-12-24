@@ -29,6 +29,11 @@ class KH_Author_Suite_Review_Carousel {
 	private array $reviews = array();
 
 	/**
+	 * Whether the carousel currently being rendered uses pull-quote mode.
+	 */
+	private bool $pull_quotes = true;
+
+	/**
 	 * Whether nested [kh_review] shortcodes should be collected.
 	 */
 	private bool $collecting = false;
@@ -49,6 +54,20 @@ class KH_Author_Suite_Review_Carousel {
 	public function hooks(): void {
 		add_shortcode( 'kh_review_carousel', array( $this, 'render_carousel' ) );
 		add_shortcode( 'kh_review', array( $this, 'render_review' ) );
+		add_filter( 'body_class', array( $this, 'body_class' ) );
+	}
+
+	/**
+	 * Optionally reveal carousel counts.
+	 *
+	 * @param array<int, string> $classes Body classes.
+	 * @return array<int, string>
+	 */
+	public function body_class( array $classes ): array {
+		if ( KH_Author_Suite_Settings::instance()->enabled( 'show_review_count' ) ) {
+			$classes[] = 'kh-show-review-count';
+		}
+		return $classes;
 	}
 
 	/**
@@ -61,9 +80,14 @@ class KH_Author_Suite_Review_Carousel {
 	public function render_carousel( array|string $atts, ?string $content = null ): string {
 		$atts = shortcode_atts(
 			array(
-				'id'       => '',
-				'interval' => '',
-				'label'    => __( 'Reader reviews carousel', 'kh-author-suite' ),
+				'id'              => '',
+				'interval'        => '',
+				'label'           => __( 'Reader reviews carousel', 'kh-author-suite' ),
+				'mode'            => '',
+				'amazon'          => '',
+				'goodreads'       => '',
+				'amazon_label'    => __( 'Read full reviews on Amazon', 'kh-author-suite' ),
+				'goodreads_label' => __( 'Read full reviews on Goodreads', 'kh-author-suite' ),
 			),
 			is_array( $atts ) ? $atts : array(),
 			'kh_review_carousel'
@@ -76,6 +100,15 @@ class KH_Author_Suite_Review_Carousel {
 			return do_shortcode( $content );
 		}
 
+		$mode = strtolower( sanitize_key( (string) $atts['mode'] ) );
+		if ( 'expand' === $mode || 'expandable' === $mode ) {
+			$this->pull_quotes = false;
+		} elseif ( 'pullquote' === $mode || 'pull-quote' === $mode ) {
+			$this->pull_quotes = true;
+		} else {
+			$this->pull_quotes = KH_Author_Suite_Settings::instance()->enabled( 'review_pull_quotes' );
+		}
+
 		$this->reviews    = array();
 		$this->collecting = true;
 		do_shortcode( $content );
@@ -85,17 +118,33 @@ class KH_Author_Suite_Review_Carousel {
 			return '';
 		}
 
-		$carousel_id = KH_Author_Suite_Helpers::unique_id( sanitize_html_class( $atts['id'] ), 'kh-rev' );
-		$count       = count( $this->reviews );
-		$interval    = '' !== $atts['interval']
+		return $this->render_shell( $this->reviews, $atts );
+	}
+
+	/**
+	 * Render a carousel shell from prepared review arrays.
+	 *
+	 * @param array<int, array<string, string>> $reviews Review rows.
+	 * @param array<string, string>             $atts    Carousel attributes.
+	 */
+	public function render_shell( array $reviews, array $atts ): string {
+		$this->reviews     = $reviews;
+		$carousel_id       = KH_Author_Suite_Helpers::unique_id( sanitize_html_class( (string) ( $atts['id'] ?? '' ) ), 'kh-rev' );
+		$count             = count( $reviews );
+		$interval          = ! empty( $atts['interval'] )
 			? KH_Author_Suite_Helpers::sanitize_interval( $atts['interval'] )
 			: (int) KH_Author_Suite_Settings::instance()->get( 'carousel_interval' );
-
-		$mod = $count >= 4 ? 4 : ( 3 === $count ? 3 : $count );
+		$mod               = $count >= 4 ? 4 : ( 3 === $count ? 3 : $count );
+		$label             = ! empty( $atts['label'] ) ? (string) $atts['label'] : __( 'Reader reviews carousel', 'kh-author-suite' );
+		$amazon            = ! empty( $atts['amazon'] ) ? esc_url( (string) $atts['amazon'] ) : '';
+		$goodreads         = ! empty( $atts['goodreads'] ) ? esc_url( (string) $atts['goodreads'] ) : '';
+		$amazon_label      = ! empty( $atts['amazon_label'] ) ? sanitize_text_field( (string) $atts['amazon_label'] ) : __( 'Read full reviews on Amazon', 'kh-author-suite' );
+		$goodreads_label   = ! empty( $atts['goodreads_label'] ) ? sanitize_text_field( (string) $atts['goodreads_label'] ) : __( 'Read full reviews on Goodreads', 'kh-author-suite' );
+		$shell_class       = 'kh-reviews-shell' . ( $this->pull_quotes ? ' kh-reviews-shell--pullquote' : '' );
 
 		ob_start();
 		?>
-		<div class="kh-reviews-shell" data-interval="<?php echo esc_attr( (string) $interval ); ?>">
+		<div class="<?php echo esc_attr( $shell_class ); ?>" data-interval="<?php echo esc_attr( (string) $interval ); ?>">
 			<?php for ( $i = 1; $i <= $count; $i++ ) : ?>
 				<input
 					type="radio"
@@ -109,16 +158,41 @@ class KH_Author_Suite_Review_Carousel {
 				class="kh-reviews-grid kh-reviews-carousel kh-reviews-carousel--<?php echo esc_attr( (string) $mod ); ?>"
 				tabindex="0"
 				role="region"
-				aria-label="<?php echo esc_attr( $atts['label'] ); ?>"
+				aria-roledescription="<?php echo esc_attr__( 'carousel', 'kh-author-suite' ); ?>"
+				aria-label="<?php echo esc_attr( $label ); ?>"
 				data-interval="<?php echo esc_attr( (string) $interval ); ?>"
 			>
-				<?php foreach ( $this->reviews as $index => $review ) : ?>
+				<?php foreach ( $reviews as $index => $review ) : ?>
 					<?php echo $this->card_html( $review, $carousel_id, $index, $count ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- card_html escapes. ?>
 				<?php endforeach; ?>
 			</div>
+			<?php
+			if ( '' !== $amazon || '' !== $goodreads ) {
+				echo '<p class="kh-review-links">';
+				if ( '' !== $amazon ) {
+					echo '<a href="' . esc_url( $amazon ) . '">' . esc_html( $amazon_label ) . '</a>';
+				}
+				if ( '' !== $amazon && '' !== $goodreads ) {
+					echo ' <span aria-hidden="true">·</span> ';
+				}
+				if ( '' !== $goodreads ) {
+					echo '<a href="' . esc_url( $goodreads ) . '">' . esc_html( $goodreads_label ) . '</a>';
+				}
+				echo '</p>';
+			}
+			?>
 		</div>
 		<?php
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Set pull-quote mode for a subsequent render_shell() call.
+	 *
+	 * @param bool $enabled Whether pull quotes are enabled.
+	 */
+	public function set_pull_quotes( bool $enabled ): void {
+		$this->pull_quotes = $enabled;
 	}
 
 	/**
@@ -130,19 +204,33 @@ class KH_Author_Suite_Review_Carousel {
 	public function render_review( array|string $atts, ?string $content = null ): string {
 		$atts = shortcode_atts(
 			array(
-				'stars' => '5',
-				'title' => '',
-				'attr'  => '',
+				'stars'    => '5',
+				'title'    => '',
+				'attr'     => '',
+				'name'     => '',
+				'platform' => '',
 			),
 			is_array( $atts ) ? $atts : array(),
 			'kh_review'
 		);
 
+		$attr = sanitize_text_field( $atts['attr'] );
+		$name = sanitize_text_field( $atts['name'] );
+		$platform = sanitize_text_field( $atts['platform'] );
+		if ( '' === $attr && ( '' !== $name || '' !== $platform ) ) {
+			$attr = '— ' . trim( $name . ( '' !== $name && '' !== $platform ? ', ' : '' ) . $platform );
+		}
+
+		$quote_html = wp_kses_post( wpautop( (string) $content ) );
+		if ( $this->collecting && $this->pull_quotes ) {
+			$quote_html = '<p>' . esc_html( KH_Author_Suite_Helpers::pull_quote( (string) $content ) ) . '</p>';
+		}
+
 		$review = array(
 			'stars' => (string) max( 1, min( 5, (int) $atts['stars'] ) ),
 			'title' => sanitize_text_field( $atts['title'] ),
-			'attr'  => sanitize_text_field( $atts['attr'] ),
-			'quote' => wp_kses_post( wpautop( (string) $content ) ),
+			'attr'  => $attr,
+			'quote' => $quote_html,
 		);
 
 		if ( $this->collecting ) {
@@ -171,7 +259,7 @@ class KH_Author_Suite_Review_Carousel {
 
 		ob_start();
 		?>
-		<div class="kh-review-card kh-review-card--long">
+		<div class="kh-review-card<?php echo $this->pull_quotes ? ' kh-review-card--pullquote' : ' kh-review-card--long'; ?>">
 			<p class="kh-review-stars">
 				<span class="kh-stars" aria-hidden="true"><?php echo esc_html( $star_str ); ?></span>
 				<span class="screen-reader-text">
@@ -189,20 +277,24 @@ class KH_Author_Suite_Review_Carousel {
 			<?php if ( '' !== $review['title'] ) : ?>
 				<p class="kh-review-title"><?php echo esc_html( $review['title'] ); ?></p>
 			<?php endif; ?>
-			<input type="checkbox" class="kh-review-more-toggle" id="<?php echo esc_attr( $more_id ); ?>" />
+			<?php if ( ! $this->pull_quotes ) : ?>
+				<input type="checkbox" class="kh-review-more-toggle" id="<?php echo esc_attr( $more_id ); ?>" />
+			<?php endif; ?>
 			<blockquote class="kh-review-quote">
-				<?php echo $review['quote']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post above. ?>
+				<?php echo $review['quote']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitized when collected. ?>
 			</blockquote>
-			<label class="kh-review-more-btn" for="<?php echo esc_attr( $more_id ); ?>">
-				<span class="screen-reader-text"><?php echo esc_html__( 'Toggle full review text', 'kh-author-suite' ); ?></span>
-			</label>
+			<?php if ( ! $this->pull_quotes ) : ?>
+				<label class="kh-review-more-btn" for="<?php echo esc_attr( $more_id ); ?>">
+					<span class="screen-reader-text"><?php echo esc_html__( 'Toggle full review text', 'kh-author-suite' ); ?></span>
+				</label>
+			<?php endif; ?>
 			<?php if ( '' !== $review['attr'] ) : ?>
 				<p class="kh-review-attr"><?php echo esc_html( $review['attr'] ); ?></p>
 			<?php endif; ?>
 			<div class="kh-rev-nav">
-				<label for="<?php echo esc_attr( $carousel_id . '-' . $prev ); ?>" class="kh-rev-arrow kh-rev-prev" aria-label="<?php echo esc_attr__( 'Previous review', 'kh-author-suite' ); ?>">‹</label>
-				<span class="kh-rev-count" aria-hidden="true"><?php echo esc_html( $n . ' / ' . $count ); ?></span>
-				<label for="<?php echo esc_attr( $carousel_id . '-' . $next ); ?>" class="kh-rev-arrow kh-rev-next" aria-label="<?php echo esc_attr__( 'Next review', 'kh-author-suite' ); ?>">›</label>
+				<label for="<?php echo esc_attr( $carousel_id . '-' . $prev ); ?>" class="kh-rev-arrow kh-rev-prev" role="button" tabindex="0" aria-label="<?php echo esc_attr__( 'Previous review', 'kh-author-suite' ); ?>">‹</label>
+				<span class="kh-rev-count"><?php echo esc_html( $n . ' / ' . $count ); ?></span>
+				<label for="<?php echo esc_attr( $carousel_id . '-' . $next ); ?>" class="kh-rev-arrow kh-rev-next" role="button" tabindex="0" aria-label="<?php echo esc_attr__( 'Next review', 'kh-author-suite' ); ?>">›</label>
 			</div>
 		</div>
 		<?php

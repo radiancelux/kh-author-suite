@@ -31,6 +31,8 @@ jobs:
           node --check assets/js/ereader.js
           node --check assets/js/book-3d-block.js
           node --check assets/js/book-covers.js
+          node --check assets/js/accessibility.js
+          node --check assets/js/review-carousel-block.js
 
       - name: Build installable zip
         run: bash scripts/build-zip.sh

@@ -13,7 +13,8 @@ get_header();
 ?>
 <div class="kh-stories-archive">
 	<header class="kh-stories-archive-header">
-		<h1 class="kh-stories-archive-title"><?php echo esc_html__( 'Short Stories', 'kh-author-suite' ); ?></h1>
+		<?php $kh_heading = KH_Author_Suite_Accessibility::story_heading_tag(); ?>
+		<<?php echo esc_attr( $kh_heading ); ?> class="kh-stories-archive-title"><?php echo esc_html__( 'Short Stories', 'kh-author-suite' ); ?></<?php echo esc_attr( $kh_heading ); ?>>
 		<p class="kh-stories-archive-lead"><?php echo esc_html__( 'Read in the browser. Your place and reading preferences stay with you.', 'kh-author-suite' ); ?></p>
 	</header>
 

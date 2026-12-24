@@ -72,6 +72,40 @@ class KH_Author_Suite_Helpers {
 	}
 
 	/**
+	 * Keep the first one or two sentences of a review, verbatim.
+	 *
+	 * @param string $content Review HTML or text.
+	 */
+	public static function pull_quote( string $content ): string {
+		$text = $content;
+		if ( function_exists( 'wp_strip_all_tags' ) ) {
+			$text = wp_strip_all_tags( $text );
+		} else {
+			$text = trim( preg_replace( '/<[^>]+>/', ' ', $text ) ?? '' );
+		}
+		$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$text = trim( preg_replace( '/\s+/u', ' ', $text ) ?? '' );
+		if ( '' === $text ) {
+			return '';
+		}
+
+		$parts = preg_split( '/(?<=[.!?])\s+/u', $text ) ?: array( $text );
+		$keep  = array();
+		foreach ( $parts as $part ) {
+			$part = trim( $part );
+			if ( '' === $part ) {
+				continue;
+			}
+			$keep[] = $part;
+			if ( count( $keep ) >= 2 ) {
+				break;
+			}
+		}
+
+		return implode( ' ', $keep );
+	}
+
+	/**
 	 * Clamp the carousel interval to a safe range.
 	 *
 	 * @param mixed $value Raw interval in milliseconds.

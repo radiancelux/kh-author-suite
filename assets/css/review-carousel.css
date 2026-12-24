@@ -279,8 +279,23 @@
   .kh-rev-arrow.kh-rev-next { right: 2px; }
 }
 
-/* WM-10 final: hide the carousel review counter (1 / 4 etc.) */
+/* Hide the carousel review counter unless the plugin setting turns it on. */
 .kh-rev-count { display: none !important; }
+body.kh-show-review-count .kh-rev-count { display: inline !important; }
+
+.kh-review-links {
+	text-align: center;
+	margin: 14px 0 0;
+}
+.kh-review-links a {
+	color: #f08a8a;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.kh-review-card--pullquote .kh-review-quote {
+	font-size: 1.05rem;
+	line-height: 1.6;
+}
 
 /* WM-10: JS-driven horizontal slide carousel (loaded only when the controller script runs; CSS fallback above stays for no-JS) */
 .kh-reviews-shell.kh-js .kh-reviews-carousel { overflow: hidden; }

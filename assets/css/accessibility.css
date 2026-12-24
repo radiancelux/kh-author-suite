@@ -1,0 +1,66 @@
+/**
+ * KH Author Suite — WCAG 2.1 AA accessibility enhancements.
+ */
+
+body.kh-a11y :focus-visible {
+	outline: 3px solid #ffb3b3 !important;
+	outline-offset: 3px !important;
+}
+
+body.kh-a11y .kh-flip-toggle:focus-visible + .kh-3d-book,
+body.kh-a11y .kh-rev-arrow:focus-visible,
+body.kh-a11y .kh-reviews-carousel:focus-visible,
+body.kh-a11y a:focus-visible,
+body.kh-a11y button:focus-visible,
+body.kh-a11y input:focus-visible,
+body.kh-a11y textarea:focus-visible,
+body.kh-a11y select:focus-visible,
+body.kh-a11y iframe:focus-visible,
+body.kh-a11y video:focus-visible,
+body.kh-a11y .wp-block-embed:focus-visible {
+	outline: 3px solid #ffb3b3 !important;
+	outline-offset: 3px !important;
+}
+
+/* Dark-mode fields: border contrast against #1D212B is at least 3:1. */
+body.kh-a11y input[type="text"],
+body.kh-a11y input[type="email"],
+body.kh-a11y input[type="url"],
+body.kh-a11y input[type="search"],
+body.kh-a11y input[type="tel"],
+body.kh-a11y input[type="password"],
+body.kh-a11y input[type="number"],
+body.kh-a11y textarea,
+body.kh-a11y select,
+body.kh-a11y .wpcf7 input,
+body.kh-a11y .wpcf7 textarea,
+body.kh-a11y .wpcf7 select,
+body.kh-a11y .wp-block-jetpack-subscriptions input[type="email"] {
+	border: 2px solid #a8b0be !important;
+}
+
+body.kh-a11y .ct-footer a,
+body.kh-a11y footer a {
+	color: #f8f9fa !important;
+	text-decoration: underline !important;
+	text-underline-offset: 3px;
+}
+
+body.kh-a11y .ct-footer a:hover,
+body.kh-a11y footer a:hover {
+	color: #ffb3b3 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body.kh-a11y .kh-3d-book,
+	body.kh-a11y .kh-trilogy-stack .kh-stack-book,
+	body.kh-a11y .kh-reviews-shell.kh-js .kh-reviews-carousel > .kh-review-card {
+		transition: none !important;
+		animation: none !important;
+	}
+
+	body.kh-a11y .kh-3d-book:hover,
+	body.kh-a11y .kh-trilogy-stack .kh-stack-book:hover {
+		transform: none;
+	}
+}

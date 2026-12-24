@@ -51,6 +51,9 @@ class KH_Author_Suite_Settings {
 			'enable_book_covers'      => 1,
 			'enable_review_carousel'  => 1,
 			'enable_short_stories'    => 1,
+			'enable_accessibility'    => 1,
+			'review_pull_quotes'      => 1,
+			'show_review_count'       => 0,
 			'carousel_interval'       => 4500,
 			'stories_slug'            => 'stories',
 		);
@@ -147,6 +150,9 @@ class KH_Author_Suite_Settings {
 		$clean['enable_book_covers']     = KH_Author_Suite_Helpers::sanitize_toggle( $input['enable_book_covers'] ?? 0 );
 		$clean['enable_review_carousel'] = KH_Author_Suite_Helpers::sanitize_toggle( $input['enable_review_carousel'] ?? 0 );
 		$clean['enable_short_stories']   = KH_Author_Suite_Helpers::sanitize_toggle( $input['enable_short_stories'] ?? 0 );
+		$clean['enable_accessibility']   = KH_Author_Suite_Helpers::sanitize_toggle( $input['enable_accessibility'] ?? 0 );
+		$clean['review_pull_quotes']     = KH_Author_Suite_Helpers::sanitize_toggle( $input['review_pull_quotes'] ?? 0 );
+		$clean['show_review_count']      = KH_Author_Suite_Helpers::sanitize_toggle( $input['show_review_count'] ?? 0 );
 		$clean['carousel_interval']      = KH_Author_Suite_Helpers::sanitize_interval( $input['carousel_interval'] ?? 4500 );
 		$clean['stories_slug']           = KH_Author_Suite_Helpers::sanitize_slug( $input['stories_slug'] ?? 'stories' );
 
@@ -258,6 +264,31 @@ class KH_Author_Suite_Settings {
 									<?php echo esc_html__( 'Short Story E-Reader (Custom Post Type)', 'kh-author-suite' ); ?>
 								</label>
 								<p class="description"><?php echo esc_html__( 'Registers Short Stories, a public archive, and the in-browser reading view.', 'kh-author-suite' ); ?></p>
+
+								<label>
+									<input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[enable_accessibility]" value="1" <?php checked( (int) $settings['enable_accessibility'], 1 ); ?> />
+									<?php echo esc_html__( 'Accessibility Enhancements', 'kh-author-suite' ); ?>
+								</label>
+								<p class="description"><?php echo esc_html__( 'WCAG 2.1 AA helpers: visible focus rings, stronger form borders, underlined footer links, reduced-motion support, and cleaner ARIA on books and carousels.', 'kh-author-suite' ); ?></p>
+							</fieldset>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php echo esc_html__( 'Review quotes', 'kh-author-suite' ); ?></th>
+						<td>
+							<fieldset>
+								<label>
+									<input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[review_pull_quotes]" value="1" <?php checked( (int) $settings['review_pull_quotes'], 1 ); ?> />
+									<?php echo esc_html__( 'Pull-quote mode', 'kh-author-suite' ); ?>
+								</label>
+								<p class="description"><?php echo esc_html__( 'On by default. Shortcodes and the Review Carousel block show the first one or two sentences. Turn this off to use expandable full quotes with See more.', 'kh-author-suite' ); ?></p>
+								<p class="description"><?php echo esc_html__( 'Use short verbatim pull-quotes, or reader testimonials you have permission to publish. Link out to Amazon or Goodreads for the full review.', 'kh-author-suite' ); ?></p>
+
+								<label>
+									<input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[show_review_count]" value="1" <?php checked( (int) $settings['show_review_count'], 1 ); ?> />
+									<?php echo esc_html__( 'Show review counts', 'kh-author-suite' ); ?>
+								</label>
+								<p class="description"><?php echo esc_html__( 'Off by default. When enabled, the carousel shows the current review number, such as 1 / 4.', 'kh-author-suite' ); ?></p>
 							</fieldset>
 						</td>
 					</tr>

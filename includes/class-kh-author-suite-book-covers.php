@@ -121,14 +121,6 @@ class KH_Author_Suite_Book_Covers {
 			)
 			: __( 'Flip book cover to view back cover', 'kh-author-suite' );
 
-		$hover_title = '' !== $title
-			? sprintf(
-				/* translators: %s: book title */
-				__( 'Hover for spine · Click to flip %s', 'kh-author-suite' ),
-				$title
-			)
-			: __( 'Hover for spine · Click to flip', 'kh-author-suite' );
-
 		ob_start();
 		?>
 		<div class="kh-book-cover-block">
@@ -140,7 +132,7 @@ class KH_Author_Suite_Book_Covers {
 						id="<?php echo esc_attr( $flip_id ); ?>"
 						aria-label="<?php echo esc_attr( $flip_label ); ?>"
 					/>
-					<label class="<?php echo esc_attr( implode( ' ', $book_classes ) ); ?>" for="<?php echo esc_attr( $flip_id ); ?>" title="<?php echo esc_attr( $hover_title ); ?>"<?php echo $style; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>>
+					<label class="<?php echo esc_attr( implode( ' ', $book_classes ) ); ?>" for="<?php echo esc_attr( $flip_id ); ?>" aria-label="<?php echo esc_attr( $flip_label ); ?>"<?php echo $style; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>>
 				<?php else : ?>
 					<div class="<?php echo esc_attr( implode( ' ', $book_classes ) ); ?>"<?php echo $style; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>>
 				<?php endif; ?>

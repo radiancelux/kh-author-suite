@@ -75,7 +75,8 @@ while ( have_posts() ) :
 				<?php if ( '' !== $series ) : ?>
 					<p class="kh-eyebrow"><?php echo esc_html( $series ); ?></p>
 				<?php endif; ?>
-				<h1 class="kh-ereader-title"><?php the_title(); ?></h1>
+				<?php $kh_heading = KH_Author_Suite_Accessibility::story_heading_tag(); ?>
+				<<?php echo esc_attr( $kh_heading ); ?> class="kh-ereader-title"><?php the_title(); ?></<?php echo esc_attr( $kh_heading ); ?>>
 				<?php if ( '' !== $subtitle ) : ?>
 					<p class="kh-ereader-subtitle"><?php echo esc_html( $subtitle ); ?></p>
 				<?php endif; ?>

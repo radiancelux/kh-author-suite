@@ -113,10 +113,12 @@ Turn on **Use separate front / spine / back images** if those files are already 
 
 ### Reader review carousel
 
+By default, shortcodes and the **Review Carousel** block show the first one or two verbatim sentences, plus the reviewer name and platform. Use short pull-quotes, or testimonials you have permission to publish.
+
 ```
-[kh_review_carousel id="example"]
-  [kh_review stars="5" title="Could not put it down" attr="— A. Reader, Amazon"]
-    A short review that fits on the card.
+[kh_review_carousel id="example" amazon="https://example.com/amazon" goodreads="https://example.com/goodreads"]
+  [kh_review stars="5" name="A. Reader" platform="Amazon"]
+    A short verbatim sentence. A second sentence can follow.
   [/kh_review]
   [kh_review stars="5" title="A longer note" attr="— B. Reader, Goodreads"]
     A longer review. The plugin shows See more only when the text actually overflows the card.
@@ -127,6 +129,10 @@ Turn on **Use separate front / spine / back images** if those files are already 
 Optional carousel attributes: `id`, `interval` (milliseconds), `label`.
 
 The carousel interval default is **4500 ms** and can be changed in settings. Existing `.kh-reviews-shell` HTML is left alone; the script enhances it in place.
+
+In **Settings → KH Author Suite** you can switch pull-quote mode off to restore expandable full quotes with See more. Review counts stay hidden unless **Show review counts** is enabled.
+
+**Accessibility Enhancements** is on by default. It adds visible focus rings, stronger form-field borders, underlined footer links, reduced-motion behavior, and cleaner labels on book and carousel controls.
 
 Keyboard: focus the carousel and use Left / Right arrows. If the visitor prefers reduced motion, reviews stack instead of sliding.
 

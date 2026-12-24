@@ -111,7 +111,9 @@
 			return el.classList.contains('kh-review-card');
 		});
 
-		prepareCards(cards);
+		if (!shell.classList.contains('kh-reviews-shell--pullquote')) {
+			prepareCards(cards);
+		}
 
 		if (cards.length < 2) {
 			return;

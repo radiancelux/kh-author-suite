@@ -125,6 +125,13 @@ if ( 'stories' !== KH_Author_Suite_Helpers::sanitize_slug( '' ) ) {
 	kh_pass( 'sanitize_slug' );
 }
 
+$quote = KH_Author_Suite_Helpers::pull_quote( 'First sentence stays. Second sentence stays. Third sentence is dropped.' );
+if ( 'First sentence stays. Second sentence stays.' !== $quote ) {
+	kh_fail( 'pull_quote expected two sentences, got ' . $quote );
+} else {
+	kh_pass( 'pull_quote' );
+}
+
 $spine = KH_Author_Suite_KDP::spine_from_pages( 300, 'cream' );
 if ( abs( $spine - 0.75 ) > 0.0001 ) {
 	kh_fail( 'cream spine for 300 pages expected 0.75, got ' . $spine );

@@ -127,10 +127,6 @@ class KH_Author_Suite_Book_Block {
 		$flip_label = '' !== $title
 			? sprintf( /* translators: %s: book title */ __( 'Flip %s cover to view back cover', 'kh-author-suite' ), $title )
 			: __( 'Flip book cover to view back cover', 'kh-author-suite' );
-		$hover_title = '' !== $title
-			? sprintf( /* translators: %s: book title */ __( 'Hover for spine · Click to flip %s', 'kh-author-suite' ), $title )
-			: __( 'Hover for spine · Click to flip', 'kh-author-suite' );
-
 		$cta_url       = isset( $atts['ctaUrl'] ) ? esc_url( (string) $atts['ctaUrl'] ) : '';
 		$cta_label     = isset( $atts['ctaLabel'] ) ? sanitize_text_field( (string) $atts['ctaLabel'] ) : '';
 		$details_url   = isset( $atts['detailsUrl'] ) ? esc_url( (string) $atts['detailsUrl'] ) : '';
@@ -148,7 +144,7 @@ class KH_Author_Suite_Book_Block {
 			<div class="kh-book-stage">
 				<?php if ( $can_flip ) : ?>
 					<input type="checkbox" class="kh-flip-toggle" id="<?php echo esc_attr( $flip_id ); ?>" aria-label="<?php echo esc_attr( $flip_label ); ?>" />
-					<label class="<?php echo esc_attr( $book_class ); ?>" for="<?php echo esc_attr( $flip_id ); ?>" title="<?php echo esc_attr( $hover_title ); ?>"<?php echo $style; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>>
+					<label class="<?php echo esc_attr( $book_class ); ?>" for="<?php echo esc_attr( $flip_id ); ?>" aria-label="<?php echo esc_attr( $flip_label ); ?>"<?php echo $style; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>>
 				<?php else : ?>
 					<div class="<?php echo esc_attr( $book_class ); ?>"<?php echo $style; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>>
 				<?php endif; ?>

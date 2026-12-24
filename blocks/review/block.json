@@ -1,0 +1,18 @@
+{
+  "apiVersion": 3,
+  "name": "kh-author-suite/review",
+  "title": "Review Pull Quote",
+  "category": "text",
+  "icon": "format-quote",
+  "parent": [ "kh-author-suite/review-carousel" ],
+  "description": "One reader pull quote with name and platform.",
+  "textdomain": "kh-author-suite",
+  "supports": { "html": false, "reusable": false },
+  "attributes": {
+    "stars": { "type": "number", "default": 5 },
+    "title": { "type": "string", "default": "" },
+    "name": { "type": "string", "default": "" },
+    "platform": { "type": "string", "default": "Amazon" },
+    "quote": { "type": "string", "default": "" }
+  }
+}
