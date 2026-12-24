@@ -1,0 +1,31 @@
+/**
+ * KH Author Suite — settings screen.
+ */
+
+.kh-author-suite-settings .kh-author-suite-lead {
+	max-width: 46rem;
+	font-size: 14px;
+}
+
+.kh-author-suite-settings fieldset label {
+	display: block;
+	margin: 12px 0 4px;
+	font-weight: 600;
+}
+
+.kh-author-suite-settings fieldset .description {
+	margin: 0 0 8px 24px;
+}
+
+.kh-author-suite-notes {
+	max-width: 46rem;
+	margin-top: 28px;
+	padding-top: 8px;
+	border-top: 1px solid #dcdcde;
+}
+
+.kh-author-suite-notes code {
+	display: inline-block;
+	padding: 4px 6px;
+	white-space: normal;
+}
