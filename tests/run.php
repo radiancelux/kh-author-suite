@@ -48,7 +48,7 @@ if ( 0 === $failures ) {
 $main = file_get_contents( $root . '/kh-author-suite.php' );
 $required_headers = array(
 	'Plugin Name:       KH Author Suite',
-	'Version:           1.0.0',
+	'Version:           1.1.0',
 	'Requires at least: 6.5',
 	'Requires PHP:      8.2',
 	'License:           GPL-2.0-or-later',
@@ -124,6 +124,34 @@ if ( 'stories' !== KH_Author_Suite_Helpers::sanitize_slug( '' ) ) {
 	kh_fail( 'sanitize_slug normalization' );
 } else {
 	kh_pass( 'sanitize_slug' );
+}
+
+if ( 30 !== KH_Author_Suite_Helpers::adjacent_id_in_list( array( 10, 20, 30 ), 20, true ) ) {
+	kh_fail( 'adjacent_id_in_list next' );
+} elseif ( 10 !== KH_Author_Suite_Helpers::adjacent_id_in_list( array( 10, 20, 30 ), 20, false ) ) {
+	kh_fail( 'adjacent_id_in_list prev' );
+} elseif ( null !== KH_Author_Suite_Helpers::adjacent_id_in_list( array( 10, 20 ), 20, true ) ) {
+	kh_fail( 'adjacent_id_in_list end' );
+} else {
+	kh_pass( 'adjacent_id_in_list' );
+}
+
+$short_stories_src = file_get_contents( $root . '/includes/class-kh-author-suite-short-stories.php' );
+if ( ! is_string( $short_stories_src ) || ! str_contains( $short_stories_src, "'hierarchical'       => true" ) ) {
+	kh_fail( 'kh_short_story should be hierarchical' );
+} elseif ( ! str_contains( $short_stories_src, "'hierarchical' => true" ) ) {
+	kh_fail( 'kh_short_story rewrite should be hierarchical' );
+} else {
+	kh_pass( 'hierarchical short story CPT' );
+}
+
+$assets_src = file_get_contents( $root . '/includes/class-kh-author-suite-assets.php' );
+if ( ! is_string( $assets_src ) || ! str_contains( $assets_src, 'enqueue_late_styles' ) || ! str_contains( $assets_src, ', 999' ) ) {
+	kh_fail( 'dark Blocksy should enqueue at late priority' );
+} elseif ( ! str_contains( $assets_src, 'print_late_palette_guard' ) ) {
+	kh_fail( 'dark Blocksy should print a late palette guard in wp_head' );
+} else {
+	kh_pass( 'late dark Blocksy enqueue' );
 }
 
 $quote = KH_Author_Suite_Helpers::pull_quote( 'First sentence stays. Second sentence stays. Third sentence is dropped.' );
@@ -233,7 +261,7 @@ $dark = file_get_contents( $root . '/assets/css/dark-blocksy.css' );
 $needles = array(
 	$covers => array( '.kh-book-stage', '.kh-3d-book', '.kh-trilogy-stack', '#kh-flip-home-wt-1', '--kh-flip-scale' ),
 	$carousel => array( '.kh-reviews-shell', '.kh-reviews-carousel', '.kh-review-card--long', '.kh-rev-arrow' ),
-	$dark => array( 'header#header.ct-header', '--theme-palette-color-1', '.page-id-1046' ),
+	$dark => array( 'header#header.ct-header', '--theme-palette-color-1', '.page-id-1046', 'body.kh-dark-blocksy .ct-header .ct-menu-link' ),
 );
 foreach ( $needles as $haystack => $list ) {
 	foreach ( $list as $needle ) {

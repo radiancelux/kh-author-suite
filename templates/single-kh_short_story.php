@@ -1,9 +1,6 @@
 <?php
 /**
- * Single short story template with the in-browser e-reader.
- *
- * Calls get_header() / get_footer() so Blocksy (and other themes) keep their chrome.
- * Focus mode hides that chrome with CSS.
+ * Single short story template with TOC or in-browser e-reader.
  *
  * @package KH_Author_Suite
  */
@@ -17,6 +14,16 @@ get_header();
 while ( have_posts() ) :
 	the_post();
 
+	$post      = get_post();
+	$view_mode = $post instanceof WP_Post ? KH_Author_Suite_Short_Stories::single_view_mode( $post ) : 'standalone';
+
+	if ( 'toc' === $view_mode && $post instanceof WP_Post ) {
+		$chapters = KH_Author_Suite_Short_Stories::get_chapters( (int) $post->ID );
+		include KH_AUTHOR_SUITE_DIR . 'templates/partials/story-toc.php';
+		get_footer();
+		continue;
+	}
+
 	$post_id     = get_the_ID();
 	$series      = (string) get_post_meta( $post_id, KH_Author_Suite_Short_Stories::META_SERIES, true );
 	$subtitle    = (string) get_post_meta( $post_id, KH_Author_Suite_Short_Stories::META_SUBTITLE, true );
@@ -25,8 +32,21 @@ while ( have_posts() ) :
 	$comp_label  = (string) get_post_meta( $post_id, KH_Author_Suite_Short_Stories::META_COMPANION_LABEL, true );
 	$words       = KH_Author_Suite_Short_Stories::word_count( get_post() );
 	$minutes     = KH_Author_Suite_Short_Stories::reading_minutes( get_post() );
-	$prev        = KH_Author_Suite_Short_Stories::adjacent_story( (int) $post_id, false );
-	$next        = KH_Author_Suite_Short_Stories::adjacent_story( (int) $post_id, true );
+	$is_chapter  = 'chapter' === $view_mode;
+	$parent_post = $is_chapter ? get_post( (int) $post->post_parent ) : null;
+	$chapters    = ( $is_chapter && $parent_post instanceof WP_Post ) ? KH_Author_Suite_Short_Stories::get_chapters( (int) $parent_post->ID ) : array();
+
+	if ( $is_chapter ) {
+		$prev = KH_Author_Suite_Short_Stories::adjacent_chapter( (int) $post_id, false );
+		$next = KH_Author_Suite_Short_Stories::adjacent_chapter( (int) $post_id, true );
+		$prev_label = __( 'Previous Chapter', 'kh-author-suite' );
+		$next_label = __( 'Next Chapter', 'kh-author-suite' );
+	} else {
+		$prev       = KH_Author_Suite_Short_Stories::adjacent_story( (int) $post_id, false );
+		$next       = KH_Author_Suite_Short_Stories::adjacent_story( (int) $post_id, true );
+		$prev_label = __( 'Previous story', 'kh-author-suite' );
+		$next_label = __( 'Next story', 'kh-author-suite' );
+	}
 
 	if ( '' === $comp_label ) {
 		$comp_label = __( 'Read the full novel', 'kh-author-suite' );
@@ -71,6 +91,35 @@ while ( have_posts() ) :
 		</div>
 
 		<article <?php post_class( 'kh-ereader-article' ); ?>>
+			<?php if ( $is_chapter && $parent_post instanceof WP_Post ) : ?>
+				<nav class="kh-ereader-breadcrumb" aria-label="<?php echo esc_attr__( 'Story', 'kh-author-suite' ); ?>">
+					<a href="<?php echo esc_url( get_permalink( $parent_post ) ); ?>">
+						<span class="kh-ereader-breadcrumb-arrow" aria-hidden="true">←</span>
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: %s: parent story title */
+								__( '%s · Table of Contents', 'kh-author-suite' ),
+								get_the_title( $parent_post )
+							)
+						);
+						?>
+					</a>
+				</nav>
+				<?php if ( count( $chapters ) > 1 ) : ?>
+					<div class="kh-ereader-chapter-switcher">
+						<label class="screen-reader-text" for="kh-chapter-switcher"><?php echo esc_html__( 'Jump to chapter', 'kh-author-suite' ); ?></label>
+						<select id="kh-chapter-switcher" class="kh-ereader-chapter-select" onchange="if (this.value) { window.location.href = this.value; }">
+							<?php foreach ( $chapters as $chapter ) : ?>
+								<option value="<?php echo esc_url( get_permalink( $chapter ) ); ?>" <?php selected( (int) $chapter->ID, (int) $post_id ); ?>>
+									<?php echo esc_html( get_the_title( $chapter ) ); ?>
+								</option>
+							<?php endforeach; ?>
+						</select>
+					</div>
+				<?php endif; ?>
+			<?php endif; ?>
+
 			<header class="kh-ereader-header">
 				<?php if ( '' !== $series ) : ?>
 					<p class="kh-eyebrow"><?php echo esc_html( $series ); ?></p>
@@ -130,7 +179,7 @@ while ( have_posts() ) :
 			<nav class="kh-ereader-nav" aria-label="<?php echo esc_attr__( 'Short story navigation', 'kh-author-suite' ); ?>">
 				<?php if ( $prev instanceof WP_Post ) : ?>
 					<a class="kh-ereader-nav-prev" href="<?php echo esc_url( get_permalink( $prev ) ); ?>">
-						<span class="kh-ereader-nav-label"><?php echo esc_html__( 'Previous story', 'kh-author-suite' ); ?></span>
+						<span class="kh-ereader-nav-label"><?php echo esc_html( $prev_label ); ?></span>
 						<span class="kh-ereader-nav-title"><?php echo esc_html( get_the_title( $prev ) ); ?></span>
 					</a>
 				<?php else : ?>
@@ -138,7 +187,7 @@ while ( have_posts() ) :
 				<?php endif; ?>
 				<?php if ( $next instanceof WP_Post ) : ?>
 					<a class="kh-ereader-nav-next" href="<?php echo esc_url( get_permalink( $next ) ); ?>">
-						<span class="kh-ereader-nav-label"><?php echo esc_html__( 'Next story', 'kh-author-suite' ); ?></span>
+						<span class="kh-ereader-nav-label"><?php echo esc_html( $next_label ); ?></span>
 						<span class="kh-ereader-nav-title"><?php echo esc_html( get_the_title( $next ) ); ?></span>
 					</a>
 				<?php endif; ?>

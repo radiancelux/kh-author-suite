@@ -78,14 +78,15 @@ class KH_Author_Suite_Short_Stories {
 				'show_in_rest'       => true,
 				'has_archive'        => $slug,
 				'rewrite'            => array(
-					'slug'       => $slug,
-					'with_front' => false,
+					'slug'         => $slug,
+					'with_front'   => false,
+					'hierarchical' => true,
 				),
 				'menu_icon'          => 'dashicons-book-alt',
 				'menu_position'      => 21,
 				'supports'           => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions', 'page-attributes', 'custom-fields' ),
 				'capability_type'    => 'post',
-				'hierarchical'       => false,
+				'hierarchical'       => true,
 				'exclude_from_search'=> false,
 			)
 		);
@@ -290,6 +291,7 @@ class KH_Author_Suite_Short_Stories {
 		if ( is_admin() || ! $query->is_main_query() || ! $query->is_post_type_archive( self::POST_TYPE ) ) {
 			return;
 		}
+		$query->set( 'post_parent', 0 );
 		$query->set(
 			'orderby',
 			array(
@@ -360,7 +362,77 @@ class KH_Author_Suite_Short_Stories {
 	}
 
 	/**
-	 * Adjacent published story by menu_order, then date.
+	 * Whether a story has published (or preview-visible) child chapters.
+	 *
+	 * @param int $post_id Parent or any story ID.
+	 */
+	public static function has_child_chapters( int $post_id ): bool {
+		return count( self::get_chapters( $post_id ) ) > 0;
+	}
+
+	/**
+	 * Post statuses visible on the public site or in an editor preview.
+	 *
+	 * @param int $context_post_id Post ID used for capability checks.
+	 * @return string[]
+	 */
+	public static function visible_chapter_statuses( int $context_post_id ): array {
+		$statuses = array( 'publish' );
+		if ( is_preview() && current_user_can( 'edit_post', $context_post_id ) ) {
+			$statuses = array( 'publish', 'draft', 'pending', 'future', 'private' );
+		}
+		return $statuses;
+	}
+
+	/**
+	 * Ordered child chapters for a serialized parent story.
+	 *
+	 * @param int $parent_id Parent story ID.
+	 * @return WP_Post[]
+	 */
+	public static function get_chapters( int $parent_id ): array {
+		$posts = get_posts(
+			array(
+				'post_type'      => self::POST_TYPE,
+				'post_status'    => self::visible_chapter_statuses( $parent_id ),
+				'post_parent'    => $parent_id,
+				'posts_per_page' => 200,
+				'orderby'        => array(
+					'menu_order' => 'ASC',
+					'date'       => 'ASC',
+				),
+				'order'          => 'ASC',
+			)
+		);
+
+		return array_values(
+			array_filter(
+				$posts,
+				static fn ( $post ): bool => $post instanceof WP_Post
+			)
+		);
+	}
+
+	/**
+	 * Chapter count and total reading minutes for archive cards.
+	 *
+	 * @param WP_Post $parent Top-level serialized parent.
+	 * @return array{count:int, minutes:int}
+	 */
+	public static function serialized_reading_summary( WP_Post $parent ): array {
+		$chapters = self::get_chapters( (int) $parent->ID );
+		$minutes  = 0;
+		foreach ( $chapters as $chapter ) {
+			$minutes += self::reading_minutes( $chapter );
+		}
+		return array(
+			'count'   => count( $chapters ),
+			'minutes' => max( 0, $minutes ),
+		);
+	}
+
+	/**
+	 * Adjacent top-level story for standalone e-reader navigation.
 	 *
 	 * @param int  $post_id Current story ID.
 	 * @param bool $next    True for next, false for previous.
@@ -370,6 +442,7 @@ class KH_Author_Suite_Short_Stories {
 			array(
 				'post_type'      => self::POST_TYPE,
 				'post_status'    => 'publish',
+				'post_parent'    => 0,
 				'posts_per_page' => 200,
 				'orderby'        => array(
 					'menu_order' => 'ASC',
@@ -380,23 +453,67 @@ class KH_Author_Suite_Short_Stories {
 		);
 
 		$ids = array_map(
-			static function ( WP_Post $story ): int {
-				return (int) $story->ID;
-			},
+			static fn ( WP_Post $story ): int => (int) $story->ID,
 			$stories
 		);
 
-		$index = array_search( $post_id, $ids, true );
-		if ( false === $index ) {
+		$neighbor = KH_Author_Suite_Helpers::adjacent_id_in_list( $ids, $post_id, $next );
+		if ( null === $neighbor ) {
 			return null;
 		}
 
-		$target = $next ? $index + 1 : $index - 1;
-		if ( ! isset( $stories[ $target ] ) ) {
+		foreach ( $stories as $story ) {
+			if ( (int) $story->ID === $neighbor ) {
+				return $story;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Adjacent sibling chapter under the same parent.
+	 *
+	 * @param int  $post_id Chapter post ID.
+	 * @param bool $next    True for next, false for previous.
+	 */
+	public static function adjacent_chapter( int $post_id, bool $next ): ?WP_Post {
+		$post = get_post( $post_id );
+		if ( ! $post instanceof WP_Post || self::POST_TYPE !== $post->post_type || (int) $post->post_parent <= 0 ) {
 			return null;
 		}
 
-		return $stories[ $target ];
+		$chapters = self::get_chapters( (int) $post->post_parent );
+		$ids      = array_map(
+			static fn ( WP_Post $chapter ): int => (int) $chapter->ID,
+			$chapters
+		);
+		$neighbor = KH_Author_Suite_Helpers::adjacent_id_in_list( $ids, $post_id, $next );
+		if ( null === $neighbor ) {
+			return null;
+		}
+
+		foreach ( $chapters as $chapter ) {
+			if ( (int) $chapter->ID === $neighbor ) {
+				return $chapter;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * View mode for the single-story template.
+	 *
+	 * @param WP_Post $post Current story.
+	 * @return string One of toc, chapter, standalone.
+	 */
+	public static function single_view_mode( WP_Post $post ): string {
+		if ( (int) $post->post_parent > 0 ) {
+			return 'chapter';
+		}
+		if ( self::has_child_chapters( (int) $post->ID ) ) {
+			return 'toc';
+		}
+		return 'standalone';
 	}
 
 	/**

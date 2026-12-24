@@ -32,6 +32,30 @@ class KH_Author_Suite_Plugin {
 	}
 
 	/**
+	 * Flush rewrites after a plugin version bump (e.g. hierarchical short-story URLs).
+	 */
+	public static function maybe_upgrade(): void {
+		$stored = (string) get_option( 'kh_author_suite_version', '0' );
+		if ( version_compare( $stored, KH_AUTHOR_SUITE_VERSION, '>=' ) ) {
+			return;
+		}
+
+		if ( KH_Author_Suite_Settings::instance()->enabled( 'enable_short_stories' ) ) {
+			KH_Author_Suite_Short_Stories::register_post_type();
+		}
+
+		flush_rewrite_rules( false );
+		update_option( 'kh_author_suite_version', KH_AUTHOR_SUITE_VERSION );
+	}
+
+	/**
+	 * Playground-only: mimic Blocksy Customizer inline palette overrides for contrast E2E.
+	 */
+	public static function playground_blocksy_palette_override(): void {
+		echo '<style id="kh-e2e-blocksy-inline-palette">:root{--theme-text-color:#3A4F66;--theme-link-initial-color:#3A4F66;}[data-header*="type-1"] .ct-header [data-id="menu"] > ul > li > a{--theme-link-initial-color:#3A4F66;color:#3A4F66 !important;}.comment-respond,#commentform,#commentform p,#commentform label{color:#3A4F66 !important;}</style>';
+	}
+
+	/**
 	 * Plugin activation: seed options, register the CPT, flush rewrites.
 	 */
 	public static function activate(): void {
@@ -43,6 +67,7 @@ class KH_Author_Suite_Plugin {
 		}
 
 		flush_rewrite_rules();
+		update_option( 'kh_author_suite_version', KH_AUTHOR_SUITE_VERSION );
 	}
 
 	/**
@@ -58,8 +83,14 @@ class KH_Author_Suite_Plugin {
 	public function boot(): void {
 		load_plugin_textdomain( 'kh-author-suite', false, dirname( KH_AUTHOR_SUITE_BASENAME ) . '/languages' );
 
+		add_action( 'init', array( __CLASS__, 'maybe_upgrade' ), 4 );
+
 		$settings = KH_Author_Suite_Settings::instance();
 		$settings->hooks();
+
+		if ( get_option( 'kh_playground_simulate_blocksy_palette_bug' ) ) {
+			add_action( 'wp_head', array( __CLASS__, 'playground_blocksy_palette_override' ), 100 );
+		}
 
 		KH_Author_Suite_Assets::instance()->hooks();
 

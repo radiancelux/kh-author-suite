@@ -47,7 +47,12 @@ class KH_Author_Suite_Ereader {
 	 */
 	public function body_class( array $classes ): array {
 		if ( is_singular( KH_Author_Suite_Short_Stories::POST_TYPE ) ) {
-			$classes[] = 'kh-ereader-view';
+			$post = get_queried_object();
+			if ( $post instanceof WP_Post && 'toc' === KH_Author_Suite_Short_Stories::single_view_mode( $post ) ) {
+				$classes[] = 'kh-story-toc-view';
+			} else {
+				$classes[] = 'kh-ereader-view';
+			}
 		}
 		if ( is_post_type_archive( KH_Author_Suite_Short_Stories::POST_TYPE ) ) {
 			$classes[] = 'kh-stories-archive-view';

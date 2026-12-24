@@ -36,6 +36,8 @@ class KH_Author_Suite_Assets {
 	 */
 	public function hooks(): void {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue' ) );
+		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_late_styles' ), 999 );
+		add_action( 'wp_head', array( $this, 'print_late_palette_guard' ), 999 );
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor_books' ) );
 		add_filter( 'body_class', array( $this, 'body_class' ) );
 	}
@@ -85,15 +87,6 @@ class KH_Author_Suite_Assets {
 	 */
 	public function enqueue(): void {
 		$settings = KH_Author_Suite_Settings::instance();
-
-		if ( $settings->enabled( 'enable_dark_blocksy' ) ) {
-			wp_enqueue_style(
-				'kh-author-suite-dark-blocksy',
-				KH_AUTHOR_SUITE_URL . 'assets/css/dark-blocksy.css',
-				array(),
-				KH_Author_Suite_Helpers::asset_version( 'assets/css/dark-blocksy.css' )
-			);
-		}
 
 		if ( $settings->enabled( 'enable_book_covers' ) ) {
 			wp_enqueue_style(
@@ -179,5 +172,46 @@ class KH_Author_Suite_Assets {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Enqueue palette styles after Blocksy Customizer inline CSS (fixes WCAG contrast regressions).
+	 */
+	public function enqueue_late_styles(): void {
+		$settings = KH_Author_Suite_Settings::instance();
+		$deps     = array();
+		if ( wp_style_is( 'ct-main-styles', 'registered' ) || wp_style_is( 'ct-main-styles', 'enqueued' ) ) {
+			$deps[] = 'ct-main-styles';
+		}
+
+		if ( $settings->enabled( 'enable_dark_blocksy' ) ) {
+			wp_enqueue_style(
+				'kh-author-suite-dark-blocksy',
+				KH_AUTHOR_SUITE_URL . 'assets/css/dark-blocksy.css',
+				$deps,
+				KH_Author_Suite_Helpers::asset_version( 'assets/css/dark-blocksy.css' )
+			);
+		}
+	}
+
+	/**
+	 * Win over Blocksy Customizer inline palette CSS printed mid-head.
+	 */
+	public function print_late_palette_guard(): void {
+		if ( ! KH_Author_Suite_Settings::instance()->enabled( 'enable_dark_blocksy' ) ) {
+			return;
+		}
+		echo '<style id="kh-author-suite-palette-guard">';
+		echo 'body.kh-dark-blocksy{--theme-text-color:#D5D9E2!important;--theme-link-initial-color:#F08A8A!important;--theme-link-hover-color:#FFB3B3!important;}';
+		echo 'body.kh-dark-blocksy #header.ct-header [data-id="menu"] .ct-menu-link{';
+		echo '--theme-link-initial-color:#D5D9E2!important;--theme-link-hover-color:#FFFFFF!important;color:#D5D9E2!important;}';
+		echo 'body.kh-dark-blocksy #header.ct-header [data-id="menu"] .current-menu-item > .ct-menu-link,';
+		echo 'body.kh-dark-blocksy #header.ct-header [data-id="menu"] .current-menu-ancestor > .ct-menu-link{';
+		echo '--theme-link-initial-color:#F08A8A!important;color:#F08A8A!important;}';
+		echo 'body.kh-dark-blocksy #commentform,#commentform .comment-notes,#commentform .comment-form-comment,';
+		echo 'body.kh-dark-blocksy #commentform p,body.kh-dark-blocksy #commentform label,body.kh-dark-blocksy #commentform a,';
+		echo 'body.kh-dark-blocksy #reply-title,body.kh-dark-blocksy .comment-respond{color:#D5D9E2!important;}';
+		echo 'body.kh-dark-blocksy #commentform a:hover{color:#FFB3B3!important;}';
+		echo '</style>';
 	}
 }

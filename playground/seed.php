@@ -23,12 +23,11 @@ final class KH_Playground_Seed {
 		self::ensure_permalinks();
 		self::ensure_settings();
 		self::configure_blocksy();
-		self::create_navigation();
-
 		$media = self::import_media();
 		self::create_pages( $media );
 		self::create_hero_post( $media );
 		self::create_short_stories();
+		self::create_navigation();
 		self::assign_front_page();
 		self::flush_rewrites();
 		self::ensure_permalinks();
@@ -53,6 +52,7 @@ final class KH_Playground_Seed {
 	}
 
 	private static function configure_blocksy(): void {
+		update_option( 'kh_playground_simulate_blocksy_palette_bug', 1 );
 		update_option( 'blogname', 'KH Author Suite Demo' );
 		update_option( 'blogdescription', 'Local Playground sandbox only' );
 		update_option( 'show_on_front', 'page' );
@@ -89,6 +89,35 @@ final class KH_Playground_Seed {
 		if ( is_wp_error( $menu_id ) ) {
 			return;
 		}
+
+		$items = array(
+			array( 'title' => 'Home', 'path' => 'demo-home', 'type' => 'page' ),
+			array( 'title' => 'Stories', 'path' => '', 'type' => 'stories_archive' ),
+			array( 'title' => 'Reviews', 'path' => 'reader-reviews', 'type' => 'page' ),
+			array( 'title' => 'Blog', 'path' => 'hero-demo-post', 'type' => 'post' ),
+		);
+		foreach ( $items as $item ) {
+			$url = home_url( '/' );
+			if ( 'stories_archive' === $item['type'] ) {
+				$url = get_post_type_archive_link( KH_Author_Suite_Short_Stories::POST_TYPE ) ?: home_url( '/stories/' );
+			} elseif ( 'post' === $item['type'] ) {
+				$post = get_page_by_path( $item['path'], OBJECT, 'post' );
+				$url  = $post instanceof WP_Post ? get_permalink( $post ) : home_url( '/' . $item['path'] . '/' );
+			} else {
+				$page = get_page_by_path( $item['path'], OBJECT, 'page' );
+				$url  = $page instanceof WP_Post ? get_permalink( $page ) : home_url( '/' . $item['path'] . '/' );
+			}
+			wp_update_nav_menu_item(
+				$menu_id,
+				0,
+				array(
+					'menu-item-title'  => $item['title'],
+					'menu-item-url'    => $url,
+					'menu-item-status' => 'publish',
+				)
+			);
+		}
+
 		$locations = get_theme_mod( 'nav_menu_locations', array() );
 		$locations['menu_1'] = (int) $menu_id;
 		set_theme_mod( 'nav_menu_locations', $locations );
@@ -293,7 +322,7 @@ HTML;
 			$content,
 			'post',
 			array(
-				'comment_status' => 'closed',
+				'comment_status' => 'open',
 				'ping_status'    => 'closed',
 			)
 		);
@@ -303,47 +332,102 @@ HTML;
 	}
 
 	private static function create_short_stories(): void {
-		$stories = array(
+		$standalone = array(
+			'slug'    => 'midnight-on-the-dock',
+			'title'   => 'Midnight on the Dock',
+			'excerpt' => 'A quiet harbor story for the e-reader.',
+			'body'    => "<p>The lamps along the pier blinked twice, then held steady. Mara listened to the tide rearrange the pebbles below.</p>\n\n<p>---</p>\n\n<p>When the ferry finally came, it carried only postcards and a single violin case.</p>",
+			'order'   => 1,
+		);
+
+		$post_id = self::upsert_post(
+			$standalone['slug'],
+			$standalone['title'],
+			$standalone['body'],
+			KH_Author_Suite_Short_Stories::POST_TYPE
+		);
+		if ( $post_id > 0 ) {
+			wp_update_post(
+				array(
+					'ID'           => $post_id,
+					'post_parent'  => 0,
+					'post_excerpt' => $standalone['excerpt'],
+					'menu_order'   => $standalone['order'],
+					'post_status'  => 'publish',
+				)
+			);
+		}
+
+		$parent_id = self::upsert_post(
+			'sphaira',
+			'Sphaira',
+			'<p>A serialized demo novella with nested chapters for Playground E2E.</p>',
+			KH_Author_Suite_Short_Stories::POST_TYPE,
 			array(
-				'slug'    => 'midnight-on-the-dock',
-				'title'   => 'Midnight on the Dock',
-				'excerpt' => 'A quiet harbor story for the e-reader.',
-				'body'    => "<p>The lamps along the pier blinked twice, then held steady. Mara listened to the tide rearrange the pebbles below.</p>\n\n<p>---</p>\n\n<p>When the ferry finally came, it carried only postcards and a single violin case.</p>",
-				'order'   => 1,
+				'post_parent' => 0,
+				'post_excerpt'=> 'Multi-chapter serialized short story.',
+				'menu_order'  => 2,
+			)
+		);
+
+		$chapters = array(
+			array(
+				'slug'  => 'chapter-one',
+				'title' => 'Chapter One: Departure',
+				'body'  => '<p>The airship bay hissed as the moorings released. Kira watched the city shrink beneath the cloudline.</p>',
+				'order' => 1,
 			),
 			array(
-				'slug'    => 'paper-lanterns',
-				'title'   => 'Paper Lanterns',
-				'excerpt' => 'Second seeded story.',
-				'body'    => '<p>Elena folded the lantern slowly, creasing each edge with care. The festival would begin at dusk.</p>',
-				'order'   => 2,
+				'slug'  => 'chapter-two',
+				'title' => 'Chapter Two: Drift',
+				'body'  => '<p>By midday the horizon was nothing but silver haze. The compass needle spun, then settled on a bearing no chart recognized.</p>',
+				'order' => 2,
 			),
 			array(
-				'slug'    => 'signal-fire',
-				'title'   => 'Signal Fire',
-				'excerpt' => 'Third seeded story.',
-				'body'    => '<p>On the ridge, the crew kept watch. Their signal fire was small by design, but bright enough to cross the valley.</p>',
-				'order'   => 3,
+				'slug'  => 'chapter-three',
+				'title' => 'Chapter Three: Signal',
+				'body'  => '<p>A pulse of light answered their lantern code from a reef that was not on any map.</p>',
+				'order' => 3,
 			),
 		);
 
-		foreach ( $stories as $story ) {
-			$post_id = self::upsert_post(
-				$story['slug'],
-				$story['title'],
-				$story['body'],
-				KH_Author_Suite_Short_Stories::POST_TYPE
-			);
-			if ( $post_id > 0 ) {
-				wp_update_post(
+		if ( $parent_id > 0 ) {
+			foreach ( $chapters as $chapter ) {
+				$chapter_id = self::upsert_post(
+					$chapter['slug'],
+					$chapter['title'],
+					$chapter['body'],
+					KH_Author_Suite_Short_Stories::POST_TYPE,
 					array(
-						'ID'            => $post_id,
-						'post_excerpt'  => $story['excerpt'],
-						'menu_order'    => $story['order'],
-						'post_status'   => 'publish',
+						'post_parent' => $parent_id,
 					)
 				);
+				if ( $chapter_id > 0 ) {
+					wp_update_post(
+						array(
+							'ID'         => $chapter_id,
+							'menu_order' => $chapter['order'],
+						)
+					);
+				}
 			}
+		}
+
+		$post_id = self::upsert_post(
+			'signal-fire',
+			'Signal Fire',
+			'<p>On the ridge, the crew kept watch. Their signal fire was small by design, but bright enough to cross the valley.</p>',
+			KH_Author_Suite_Short_Stories::POST_TYPE
+		);
+		if ( $post_id > 0 ) {
+			wp_update_post(
+				array(
+					'ID'           => $post_id,
+					'post_parent'  => 0,
+					'post_excerpt' => 'Standalone top-level story after the serialized parent.',
+					'menu_order'   => 3,
+				)
+			);
 		}
 	}
 
@@ -366,6 +450,9 @@ HTML;
 			'heroPost'       => get_permalink( get_page_by_path( 'hero-demo-post', OBJECT, 'post' ) ) ?: home_url( '/hero-demo-post/' ),
 			'storiesArchive' => get_post_type_archive_link( KH_Author_Suite_Short_Stories::POST_TYPE ) ?: home_url( '/stories/' ),
 			'storySingle'    => get_permalink( get_page_by_path( 'midnight-on-the-dock', OBJECT, KH_Author_Suite_Short_Stories::POST_TYPE ) ) ?: home_url( '/stories/midnight-on-the-dock/' ),
+			'storySerialized'=> get_permalink( get_page_by_path( 'sphaira', OBJECT, KH_Author_Suite_Short_Stories::POST_TYPE ) ) ?: home_url( '/stories/sphaira/' ),
+			'storyChapter1'  => home_url( '/stories/sphaira/chapter-one/' ),
+			'storyChapter2'  => home_url( '/stories/sphaira/chapter-two/' ),
 			'settings'       => admin_url( 'options-general.php?page=kh-author-suite' ),
 		);
 		$path = KH_AUTHOR_SUITE_DIR . 'playground/seed-urls.runtime.json';
@@ -385,7 +472,8 @@ HTML;
 	}
 
 	private static function upsert_post( string $slug, string $title, string $content, string $type, array $extra = array() ): int {
-		$existing = get_page_by_path( $slug, OBJECT, $type );
+		$parent   = isset( $extra['post_parent'] ) ? (int) $extra['post_parent'] : 0;
+		$existing = self::find_post_by_slug( $slug, $type, $parent );
 		$postarr  = array_merge(
 			array(
 				'post_title'   => $title,
@@ -403,6 +491,20 @@ HTML;
 			$id = wp_insert_post( $postarr, true );
 		}
 		return is_wp_error( $id ) ? 0 : (int) $id;
+	}
+
+	private static function find_post_by_slug( string $slug, string $type, int $parent = 0 ): ?WP_Post {
+		$posts = get_posts(
+			array(
+				'name'           => $slug,
+				'post_type'      => $type,
+				'post_status'    => 'any',
+				'post_parent'    => $parent,
+				'posts_per_page' => 1,
+			)
+		);
+		$post = $posts[0] ?? null;
+		return $post instanceof WP_Post ? $post : null;
 	}
 }
 
