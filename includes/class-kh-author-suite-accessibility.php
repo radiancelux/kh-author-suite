@@ -69,7 +69,7 @@ class KH_Author_Suite_Accessibility {
 	 */
 	public function hooks(): void {
 		add_filter( 'body_class', array( $this, 'body_class' ) );
-		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue' ) );
+		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue' ), 999 );
 	}
 
 	/**
@@ -90,10 +90,15 @@ class KH_Author_Suite_Accessibility {
 	 * Enqueue accessibility CSS and JS.
 	 */
 	public function enqueue(): void {
+		$deps = array();
+		if ( wp_style_is( 'kh-author-suite-dark-blocksy', 'registered' ) || wp_style_is( 'kh-author-suite-dark-blocksy', 'enqueued' ) ) {
+			$deps[] = 'kh-author-suite-dark-blocksy';
+		}
+
 		wp_enqueue_style(
 			'kh-author-suite-accessibility',
 			KH_AUTHOR_SUITE_URL . 'assets/css/accessibility.css',
-			array(),
+			$deps,
 			KH_Author_Suite_Helpers::asset_version( 'assets/css/accessibility.css' )
 		);
 

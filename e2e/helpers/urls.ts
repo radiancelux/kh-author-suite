@@ -11,6 +11,9 @@ export type SeedUrls = {
   heroPost: string;
   storiesArchive: string;
   storySingle: string;
+  storySerialized: string;
+  storyChapter1: string;
+  storyChapter2: string;
   settings: string;
 };
 
@@ -36,5 +39,8 @@ export const paths = {
   heroPost: pathOnly('heroPost'),
   storiesArchive: pathOnly('storiesArchive'),
   storySingle: pathOnly('storySingle'),
+  storySerialized: pathOnly('storySerialized'),
+  storyChapter1: pathOnly('storyChapter1'),
+  storyChapter2: pathOnly('storyChapter2'),
   settings: pathOnly('settings'),
 } as const;

@@ -274,3 +274,42 @@ body.admin-bar header#header.ct-header { top: 32px; }
     min-height: 72px !important;
   }
 }
+
+/* Heading scale parity (production Additional CSS) */
+h2.kh-book-title { font-size: 40px; line-height: 1.2; }
+h2.kh-h2-as-h3 { font-size: 30px; line-height: 1.3; }
+.wp-block-post-title { font-size: 19.2px; }
+h2.sd-title { font-size: 1em; font-weight: 600; }
+h3.sd-title { font-size: inherit; font-weight: inherit; }
+
+/*
+ * Late-loaded overrides win over Blocksy Customizer inline palette CSS (#3A4F66 on dark backgrounds).
+ */
+body.kh-dark-blocksy {
+  --theme-text-color: #D5D9E2 !important;
+  --theme-link-initial-color: #F08A8A !important;
+  --theme-link-hover-color: #FFB3B3 !important;
+}
+body.kh-dark-blocksy [data-header*="type-1"] .ct-header [data-id="menu"] > ul > li > a,
+body.kh-dark-blocksy [data-header*="type-1"] .ct-header [data-id="menu"] .ct-menu-link,
+body.kh-dark-blocksy .ct-header .ct-menu-link {
+  --theme-link-initial-color: #D5D9E2 !important;
+  --theme-link-hover-color: #FFFFFF !important;
+  color: #D5D9E2 !important;
+}
+body.kh-dark-blocksy [data-header*="type-1"] .ct-header [data-id="menu"] > ul > li.current-menu-item > a,
+body.kh-dark-blocksy [data-header*="type-1"] .ct-header [data-id="menu"] > ul > li.current-menu-ancestor > a {
+  --theme-link-initial-color: #F08A8A !important;
+  color: #F08A8A !important;
+}
+
+body.kh-dark-blocksy .comment-respond,
+body.kh-dark-blocksy #commentform,
+body.kh-dark-blocksy #commentform p,
+body.kh-dark-blocksy #commentform .comment-notes,
+body.kh-dark-blocksy #commentform a {
+  color: #D5D9E2 !important;
+}
+body.kh-dark-blocksy #commentform a:hover {
+  color: #FFB3B3 !important;
+}

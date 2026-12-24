@@ -168,6 +168,25 @@ class KH_Author_Suite_Helpers {
 	 * @param string $preferred Preferred id.
 	 * @param string $prefix    Fallback prefix.
 	 */
+	/**
+	 * Find the neighbor index in an ordered ID list.
+	 *
+	 * @param int[] $ordered_ids Ordered post IDs.
+	 * @param int   $current_id  Current post ID.
+	 * @param bool  $next        True for next, false for previous.
+	 */
+	public static function adjacent_id_in_list( array $ordered_ids, int $current_id, bool $next ): ?int {
+		$index = array_search( $current_id, $ordered_ids, true );
+		if ( false === $index ) {
+			return null;
+		}
+		$target = $next ? $index + 1 : $index - 1;
+		if ( ! isset( $ordered_ids[ $target ] ) ) {
+			return null;
+		}
+		return (int) $ordered_ids[ $target ];
+	}
+
 	public static function unique_id( string $preferred, string $prefix ): string {
 		$preferred = preg_replace( '/[^A-Za-z0-9_\-]/', '', $preferred ) ?? '';
 		if ( '' !== $preferred ) {

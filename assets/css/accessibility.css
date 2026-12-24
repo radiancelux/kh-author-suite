@@ -37,19 +37,33 @@ body.kh-a11y .wpcf7 input,
 body.kh-a11y .wpcf7 textarea,
 body.kh-a11y .wpcf7 select,
 body.kh-a11y .wp-block-jetpack-subscriptions input[type="email"] {
-	border: 2px solid #a8b0be !important;
+	border: 1px solid #6e7687 !important;
 }
 
-body.kh-a11y.kh-dark-blocksy .ct-footer a,
-body.kh-a11y.kh-dark-blocksy footer a {
+body.kh-a11y.kh-dark-blocksy .ct-footer [data-link="type-2"] a,
+body.kh-a11y.kh-dark-blocksy .ct-footer .ct-footer-socials a,
+body.kh-a11y.kh-dark-blocksy .ct-footer .ct-link-destination {
 	color: #f8f9fa !important;
+	text-decoration: none !important;
+}
+
+body.kh-a11y.kh-dark-blocksy .ct-footer [data-link="type-2"] a:hover,
+body.kh-a11y.kh-dark-blocksy .ct-footer [data-link="type-2"] a:focus-visible,
+body.kh-a11y.kh-dark-blocksy .ct-footer .ct-footer-socials a:hover,
+body.kh-a11y.kh-dark-blocksy .ct-footer .ct-footer-socials a:focus-visible,
+body.kh-a11y.kh-dark-blocksy .ct-footer .ct-link-destination:hover,
+body.kh-a11y.kh-dark-blocksy .ct-footer .ct-link-destination:focus-visible {
+	color: #ffb3b3 !important;
 	text-decoration: underline !important;
 	text-underline-offset: 3px;
 }
 
-body.kh-a11y.kh-dark-blocksy .ct-footer a:hover,
-body.kh-a11y.kh-dark-blocksy footer a:hover {
-	color: #ffb3b3 !important;
+body.kh-a11y.kh-dark-blocksy .ct-footer-copyright a,
+body.kh-a11y.kh-dark-blocksy .ct-footer-copyright a:hover,
+body.kh-a11y.kh-dark-blocksy .ct-footer-copyright a:focus-visible {
+	color: #f8f9fa !important;
+	text-decoration: underline !important;
+	text-underline-offset: 3px;
 }
 
 /* Core comment form on dark Blocksy singles (hero demo post). */
@@ -73,7 +87,12 @@ body.kh-a11y.kh-dark-blocksy #submit {
 }
 
 @media (prefers-reduced-motion: reduce) {
+	body.kh-a11y {
+		scroll-behavior: auto !important;
+	}
+
 	body.kh-a11y .kh-3d-book,
+	body.kh-a11y .kh-3d-book *,
 	body.kh-a11y .kh-trilogy-stack .kh-stack-book,
 	body.kh-a11y .kh-reviews-shell.kh-js .kh-reviews-carousel > .kh-review-card {
 		transition: none !important;

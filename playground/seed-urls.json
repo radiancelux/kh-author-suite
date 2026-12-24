@@ -8,5 +8,8 @@
   "heroPost": "/hero-demo-post/",
   "storiesArchive": "/stories/",
   "storySingle": "/stories/midnight-on-the-dock/",
+  "storySerialized": "/stories/sphaira/",
+  "storyChapter1": "/stories/sphaira/chapter-one/",
+  "storyChapter2": "/stories/sphaira/chapter-two/",
   "settings": "/wp-admin/options-general.php?page=kh-author-suite"
 }

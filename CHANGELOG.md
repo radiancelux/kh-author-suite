@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
+
+- Fix WCAG 2.1 AA contrast regressions by loading dark Blocksy and accessibility styles after Blocksy Customizer inline palette CSS, with stronger header menu and comment-form overrides.
+- Restore heading-size parity, scoped footer link underlines, balanced dark form borders, and expanded reduced-motion coverage.
+- Add hierarchical serialized short stories: parent table of contents, nested chapter URLs, archive top-level cards with chapter totals, and sibling-scoped Previous/Next Chapter navigation with draft preview support.
+- Extend Playground seed data and add Playwright + axe-core tests for contrast, serialization, and chapter navigation.
+
+## 1.0.0
 
 - WordPress Playground + Blocksy local sandbox (`npm run wp:start`) with seeded demo content for every plugin module.
 - Playwright + axe-core E2E suite (`npm run test:e2e`) on desktop and mobile viewports, with CI workflow artifacts for screenshots and reports.

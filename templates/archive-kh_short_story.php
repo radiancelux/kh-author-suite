@@ -25,7 +25,11 @@ get_header();
 				the_post();
 				$series   = (string) get_post_meta( get_the_ID(), KH_Author_Suite_Short_Stories::META_SERIES, true );
 				$subtitle = (string) get_post_meta( get_the_ID(), KH_Author_Suite_Short_Stories::META_SUBTITLE, true );
-				$minutes  = KH_Author_Suite_Short_Stories::reading_minutes( get_post() );
+				$post     = get_post();
+				$summary  = $post instanceof WP_Post && KH_Author_Suite_Short_Stories::has_child_chapters( (int) $post->ID )
+					? KH_Author_Suite_Short_Stories::serialized_reading_summary( $post )
+					: null;
+				$minutes  = $summary ? $summary['minutes'] : KH_Author_Suite_Short_Stories::reading_minutes( get_post() );
 				?>
 				<article <?php post_class( 'kh-story-card' ); ?>>
 					<?php if ( has_post_thumbnail() ) : ?>
@@ -44,13 +48,24 @@ get_header();
 						<div class="kh-story-card-excerpt"><?php the_excerpt(); ?></div>
 						<p class="kh-story-card-meta">
 							<?php
-							echo esc_html(
-								sprintf(
-									/* translators: %d: estimated minutes */
-									_n( '%d min read', '%d min read', $minutes, 'kh-author-suite' ),
-									$minutes
-								)
-							);
+							if ( null !== $summary && $summary['count'] > 0 ) {
+								echo esc_html(
+									sprintf(
+										/* translators: 1: chapter count, 2: total minutes */
+										_n( '%1$d chapter · %2$d min read', '%1$d chapters · %2$d min read', $summary['count'], 'kh-author-suite' ),
+										$summary['count'],
+										$summary['minutes']
+									)
+								);
+							} else {
+								echo esc_html(
+									sprintf(
+										/* translators: %d: estimated minutes */
+										_n( '%d min read', '%d min read', $minutes, 'kh-author-suite' ),
+										$minutes
+									)
+								);
+							}
 							?>
 						</p>
 					</div>
