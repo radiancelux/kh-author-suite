@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Move keyboard focus into the mobile “Aa” display panel when opened, and place the panel after the “Aa” toggle in DOM order (CSS `order` keeps the desktop toolbar layout unchanged).
+- Show active Spacing / Width step indicators (`2/3`) with localized `aria-label` / `title` values on load and on every click (#16).
+
 ## 1.1.4 - 2026-12-27
 
 - Tuck the e-reader progress bar under the visible site header (matching toolbar `--kh-ereader-below-header` offset) and keep its stacking below the header (#14 / #13).

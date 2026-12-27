@@ -405,7 +405,11 @@ $ereader_needles = array(
 		'kh-ereader-focus',
 		'data-kh-aa-toggle',
 		'khAuthorSuiteEreaderSyncCollapseButton',
+		'khAuthorSuiteEreaderFormatComfortStep',
+		'khAuthorSuiteEreaderSyncComfortStepButton',
 		'closeAaPanel',
+		'firstAaPanelControl',
+		'aaPanelActive',
 	),
 	$story_tpl   => array(
 		'kh-ereader-aa-panel',
@@ -413,6 +417,9 @@ $ereader_needles = array(
 		'Reading display settings',
 		'kh-ereader-toolbar-collapse-icon',
 		'Collapse reading controls',
+		'kh-ereader-step',
+		'Spacing 2/3',
+		'Width 2/3',
 		'aria-label',
 		'title',
 	),
@@ -429,6 +436,21 @@ if ( is_string( $ereader_css ) && preg_match( '/\.kh-ereader-progress\s*\{[^}]*z
 }
 if ( is_string( $ereader_js ) && str_contains( $ereader_js, "btn.textContent = collapsed" ) ) {
 	kh_fail( 'collapse toggle must not wipe button textContent' );
+}
+/* Aa toggle must precede the panel in DOM so Tab enters the panel after opening. */
+if ( is_string( $story_tpl ) ) {
+	$aa_toggle_pos = strpos( $story_tpl, 'data-kh-aa-toggle' );
+	$aa_panel_pos  = strpos( $story_tpl, 'id="kh-ereader-aa-panel"' );
+	if ( false === $aa_toggle_pos || false === $aa_panel_pos || $aa_toggle_pos > $aa_panel_pos ) {
+		kh_fail( 'Aa toggle must precede #kh-ereader-aa-panel in the toolbar DOM' );
+	}
+}
+if ( is_string( $ereader_css ) && ! str_contains( $ereader_css, '.kh-ereader-step' ) ) {
+	kh_fail( 'missing .kh-ereader-step styles' );
+}
+$assets_php = file_get_contents( $root . '/includes/class-kh-author-suite-assets.php' );
+if ( ! is_string( $assets_php ) || ! str_contains( $assets_php, "'leadingStep'" ) || ! str_contains( $assets_php, "'measureStep'" ) ) {
+	kh_fail( 'ereader i18n must include leadingStep and measureStep' );
 }
 kh_pass( 'e-reader polish markers' );
 

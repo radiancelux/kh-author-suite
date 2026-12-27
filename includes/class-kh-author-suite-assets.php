@@ -171,6 +171,10 @@ class KH_Author_Suite_Assets {
 						'collapse'         => __( 'Collapse reading controls', 'kh-author-suite' ),
 						'expand'           => __( 'Expand reading controls', 'kh-author-suite' ),
 						'displaySettings'  => __( 'Reading display settings', 'kh-author-suite' ),
+						/* translators: 1: current step (1-based), 2: total steps */
+						'leadingStep'      => __( 'Spacing %1$d/%2$d', 'kh-author-suite' ),
+						/* translators: 1: current step (1-based), 2: total steps */
+						'measureStep'      => __( 'Width %1$d/%2$d', 'kh-author-suite' ),
 					),
 				)
 			);

@@ -271,6 +271,15 @@ test.describe('feature interactions', () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('body')).not.toHaveClass(/kh-ereader-focus/);
 
+    const leadingBtn = page.locator('[data-kh-leading]');
+    const measureBtn = page.locator('[data-kh-measure]');
+    await expect(leadingBtn.locator('.kh-ereader-step')).toHaveText('2/3');
+    await expect(leadingBtn).toHaveAttribute('aria-label', 'Spacing 2/3');
+    await expect(leadingBtn).toHaveAttribute('title', 'Spacing 2/3');
+    await expect(measureBtn.locator('.kh-ereader-step')).toHaveText('2/3');
+    await expect(measureBtn).toHaveAttribute('aria-label', 'Width 2/3');
+    await expect(measureBtn).toHaveAttribute('title', 'Width 2/3');
+
     if (testInfo.project.name === 'mobile') {
       await expect(aaToggle).toBeVisible();
       await expect(aaToggle).toHaveAttribute('aria-label', 'Reading display settings');
@@ -287,9 +296,54 @@ test.describe('feature interactions', () => {
       await expect(aaPanel).toHaveClass(/is-open/);
       await expect(aaPanel.locator('[data-kh-theme="sepia"]')).toBeVisible();
 
+      // Opening Aa moves focus into the panel; Tab stays among panel controls.
+      await expect
+        .poll(async () =>
+          page.evaluate(() => {
+            const panel = document.querySelector('[data-kh-aa-panel]');
+            return !!(panel && document.activeElement && panel.contains(document.activeElement));
+          }),
+        )
+        .toBe(true);
+      await page.keyboard.press('Tab');
+      await expect
+        .poll(async () =>
+          page.evaluate(() => {
+            const panel = document.querySelector('[data-kh-aa-panel]');
+            return !!(panel && document.activeElement && panel.contains(document.activeElement));
+          }),
+        )
+        .toBe(true);
+
       await page.keyboard.press('Escape');
       await expect(aaPanel).not.toHaveClass(/is-open/);
       await expect(aaToggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(aaToggle).toBeFocused();
+
+      await aaToggle.click();
+      await expect(aaPanel).toHaveClass(/is-open/);
+      await leadingBtn.click();
+      await expect(leadingBtn.locator('.kh-ereader-step')).toHaveText('3/3');
+      await expect(leadingBtn).toHaveAttribute('aria-label', 'Spacing 3/3');
+      await leadingBtn.click();
+      await expect(leadingBtn.locator('.kh-ereader-step')).toHaveText('1/3');
+      await expect(leadingBtn).toHaveAttribute('aria-label', 'Spacing 1/3');
+      await leadingBtn.click();
+      await expect(leadingBtn.locator('.kh-ereader-step')).toHaveText('2/3');
+
+      await measureBtn.click();
+      await expect(measureBtn.locator('.kh-ereader-step')).toHaveText('3/3');
+      await expect(measureBtn).toHaveAttribute('aria-label', 'Width 3/3');
+      await measureBtn.click();
+      await expect(measureBtn.locator('.kh-ereader-step')).toHaveText('1/3');
+      await expect(measureBtn).toHaveAttribute('aria-label', 'Width 1/3');
+      await measureBtn.click();
+      await expect(measureBtn.locator('.kh-ereader-step')).toHaveText('2/3');
+
+      await hygiene.runAxe();
+
+      await page.keyboard.press('Escape');
+      await expect(aaPanel).not.toHaveClass(/is-open/);
       await expect(aaToggle).toBeFocused();
 
       await focusBtn.click();
@@ -318,6 +372,26 @@ test.describe('feature interactions', () => {
     } else {
       await expect(aaToggle).toBeHidden();
       await expect(aaPanel.locator('[data-kh-theme="dark"]')).toBeVisible();
+
+      await leadingBtn.click();
+      await expect(leadingBtn.locator('.kh-ereader-step')).toHaveText('3/3');
+      await expect(leadingBtn).toHaveAttribute('aria-label', 'Spacing 3/3');
+      await leadingBtn.click();
+      await expect(leadingBtn.locator('.kh-ereader-step')).toHaveText('1/3');
+      await expect(leadingBtn).toHaveAttribute('aria-label', 'Spacing 1/3');
+      await leadingBtn.click();
+      await expect(leadingBtn.locator('.kh-ereader-step')).toHaveText('2/3');
+
+      await measureBtn.click();
+      await expect(measureBtn.locator('.kh-ereader-step')).toHaveText('3/3');
+      await expect(measureBtn).toHaveAttribute('aria-label', 'Width 3/3');
+      await measureBtn.click();
+      await expect(measureBtn.locator('.kh-ereader-step')).toHaveText('1/3');
+      await expect(measureBtn).toHaveAttribute('aria-label', 'Width 1/3');
+      await measureBtn.click();
+      await expect(measureBtn.locator('.kh-ereader-step')).toHaveText('2/3');
+
+      await hygiene.runAxe();
     }
 
     hygiene.assertNoRuntimeErrors();

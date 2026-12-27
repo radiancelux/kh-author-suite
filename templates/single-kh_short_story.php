@@ -58,6 +58,9 @@ while ( have_posts() ) :
 		</div>
 
 		<div class="kh-ereader-toolbar" role="toolbar" aria-label="<?php echo esc_attr__( 'Reading controls', 'kh-author-suite' ); ?>">
+			<button type="button" class="kh-ereader-btn kh-ereader-display-toggle" data-kh-aa-toggle aria-expanded="false" aria-controls="kh-ereader-aa-panel" aria-label="<?php echo esc_attr__( 'Reading display settings', 'kh-author-suite' ); ?>">
+				<span aria-hidden="true">Aa</span>
+			</button>
 			<div id="kh-ereader-aa-panel" class="kh-ereader-toolbar-panel" data-kh-aa-panel>
 				<div class="kh-ereader-toolbar-group" role="group" aria-label="<?php echo esc_attr__( 'Theme', 'kh-author-suite' ); ?>">
 					<button type="button" class="kh-ereader-btn" data-kh-theme="dark" aria-pressed="true"><?php echo esc_html__( 'Dark', 'kh-author-suite' ); ?></button>
@@ -73,15 +76,18 @@ while ( have_posts() ) :
 					<button type="button" class="kh-ereader-btn" data-kh-font="sans" aria-pressed="false"><?php echo esc_html__( 'Sans', 'kh-author-suite' ); ?></button>
 				</div>
 				<div class="kh-ereader-toolbar-group" role="group" aria-label="<?php echo esc_attr__( 'Comfort', 'kh-author-suite' ); ?>">
-					<button type="button" class="kh-ereader-btn" data-kh-leading="1"><?php echo esc_html__( 'Spacing', 'kh-author-suite' ); ?></button>
-					<button type="button" class="kh-ereader-btn" data-kh-measure="1"><?php echo esc_html__( 'Width', 'kh-author-suite' ); ?></button>
+					<button type="button" class="kh-ereader-btn" data-kh-leading="1" aria-label="<?php echo esc_attr__( 'Spacing 2/3', 'kh-author-suite' ); ?>" title="<?php echo esc_attr__( 'Spacing 2/3', 'kh-author-suite' ); ?>">
+						<span class="kh-ereader-step-label"><?php echo esc_html__( 'Spacing', 'kh-author-suite' ); ?></span>
+						<span class="kh-ereader-step" aria-hidden="true">2/3</span>
+					</button>
+					<button type="button" class="kh-ereader-btn" data-kh-measure="1" aria-label="<?php echo esc_attr__( 'Width 2/3', 'kh-author-suite' ); ?>" title="<?php echo esc_attr__( 'Width 2/3', 'kh-author-suite' ); ?>">
+						<span class="kh-ereader-step-label"><?php echo esc_html__( 'Width', 'kh-author-suite' ); ?></span>
+						<span class="kh-ereader-step" aria-hidden="true">2/3</span>
+					</button>
 					<button type="button" class="kh-ereader-btn" data-kh-dropcap="1" aria-pressed="true"><?php echo esc_html__( 'Drop cap', 'kh-author-suite' ); ?></button>
 				</div>
 			</div>
 			<div class="kh-ereader-toolbar-group kh-ereader-toolbar-controls">
-				<button type="button" class="kh-ereader-btn kh-ereader-display-toggle" data-kh-aa-toggle aria-expanded="false" aria-controls="kh-ereader-aa-panel" aria-label="<?php echo esc_attr__( 'Reading display settings', 'kh-author-suite' ); ?>">
-					<span aria-hidden="true">Aa</span>
-				</button>
 				<button type="button" class="kh-ereader-btn kh-ereader-focus-toggle" data-kh-focus="1" aria-pressed="false"><?php echo esc_html__( 'Focus mode', 'kh-author-suite' ); ?></button>
 				<button type="button" class="kh-ereader-btn kh-ereader-toolbar-collapse" aria-expanded="true" aria-label="<?php echo esc_attr__( 'Collapse reading controls', 'kh-author-suite' ); ?>" title="<?php echo esc_attr__( 'Collapse reading controls', 'kh-author-suite' ); ?>">
 					<span class="kh-ereader-toolbar-collapse-icon" aria-hidden="true">▴</span>
