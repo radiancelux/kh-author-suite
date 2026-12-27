@@ -48,7 +48,7 @@ if ( 0 === $failures ) {
 $main = file_get_contents( $root . '/kh-author-suite.php' );
 $required_headers = array(
 	'Plugin Name:       KH Author Suite',
-	'Version:           1.1.4',
+	'Version:           1.1.5',
 	'Requires at least: 6.5',
 	'Requires PHP:      8.2',
 	'License:           GPL-2.0-or-later',
@@ -209,17 +209,17 @@ if ( $expected_admin !== $preview_statuses ) {
 }
 
 $main = file_get_contents( $root . '/kh-author-suite.php' );
-if ( ! is_string( $main ) || ! str_contains( $main, "define( 'KH_AUTHOR_SUITE_VERSION', '1.1.4' )" ) ) {
-	kh_fail( 'KH_AUTHOR_SUITE_VERSION should be 1.1.4' );
+if ( ! is_string( $main ) || ! str_contains( $main, "define( 'KH_AUTHOR_SUITE_VERSION', '1.1.5' )" ) ) {
+	kh_fail( 'KH_AUTHOR_SUITE_VERSION should be 1.1.5' );
 } else {
-	kh_pass( 'KH_AUTHOR_SUITE_VERSION 1.1.4' );
+	kh_pass( 'KH_AUTHOR_SUITE_VERSION 1.1.5' );
 }
 
 $changelog = file_get_contents( $root . '/CHANGELOG.md' );
-if ( ! is_string( $changelog ) || ! str_contains( $changelog, '## 1.1.4' ) ) {
-	kh_fail( 'CHANGELOG should include 1.1.4 section' );
+if ( ! is_string( $changelog ) || ! str_contains( $changelog, '## 1.1.5' ) ) {
+	kh_fail( 'CHANGELOG should include 1.1.5 section' );
 } else {
-	kh_pass( 'CHANGELOG 1.1.4 section' );
+	kh_pass( 'CHANGELOG 1.1.5 section' );
 }
 
 $seed_src = file_get_contents( $root . '/playground/seed.php' );
