@@ -39,8 +39,8 @@
 		var stepText = current + '/' + count;
 		var key = kind === 'measure' ? 'measureStep' : 'leadingStep';
 		var fallback = kind === 'measure'
-			? 'Reading width: %1$d of %2$d'
-			: 'Line spacing: %1$d of %2$d';
+			? 'Width %1$d/%2$d'
+			: 'Spacing %1$d/%2$d';
 		var label = i18n(key, fallback)
 			.replace(/%1\$d/g, String(current))
 			.replace(/%2\$d/g, String(count));
@@ -120,8 +120,8 @@
 		var theme = prefs.theme || 'dark';
 		var font = prefs.font || 'serif';
 		var size = clamp(parseInt(prefs.size, 10) || 2, 0, SIZE_STEPS.length - 1);
-		var leading = clamp(parseInt(prefs.leading, 10) || 1, 0, LEADING_STEPS.length - 1);
-		var measure = clamp(parseInt(prefs.measure, 10) || 1, 0, MEASURE_STEPS.length - 1);
+		var leading = clamp(typeof prefs.leading === 'number' ? prefs.leading : 1, 0, LEADING_STEPS.length - 1);
+		var measure = clamp(typeof prefs.measure === 'number' ? prefs.measure : 1, 0, MEASURE_STEPS.length - 1);
 		var dropcap = prefs.dropcap !== 0 && prefs.dropcap !== false;
 		var focus = !!prefs.focus;
 
@@ -610,9 +610,9 @@
 				var nextSize = clamp((parseInt(prefs.size, 10) || 2) + parseInt(btn.getAttribute('data-kh-size'), 10), 0, SIZE_STEPS.length - 1);
 				prefs.size = nextSize;
 			} else if (btn.hasAttribute('data-kh-leading')) {
-				prefs.leading = ((parseInt(prefs.leading, 10) || 1) + 1) % LEADING_STEPS.length;
+				prefs.leading = ((typeof prefs.leading === 'number' ? prefs.leading : 1) + 1) % LEADING_STEPS.length;
 			} else if (btn.hasAttribute('data-kh-measure')) {
-				prefs.measure = ((parseInt(prefs.measure, 10) || 1) + 1) % MEASURE_STEPS.length;
+				prefs.measure = ((typeof prefs.measure === 'number' ? prefs.measure : 1) + 1) % MEASURE_STEPS.length;
 			} else if (btn.hasAttribute('data-kh-dropcap')) {
 				prefs.dropcap = prefs.dropcap === 0 || prefs.dropcap === false ? 1 : 0;
 			} else if (btn.hasAttribute('data-kh-focus')) {

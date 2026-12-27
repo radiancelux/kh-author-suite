@@ -217,30 +217,30 @@ if (typeof formatStep !== 'function') {
 }
 
 /* Mutate the closed-over config object used by i18n(). */
-ereaderConfig.i18n.leadingStep = 'Line spacing: %1$d of %2$d';
-ereaderConfig.i18n.measureStep = 'Reading width: %1$d of %2$d';
+ereaderConfig.i18n.leadingStep = 'Spacing %1$d/%2$d';
+ereaderConfig.i18n.measureStep = 'Width %1$d/%2$d';
 
 const leadingMid = formatStep('leading', 1, 3);
 assert('leading step text mid', leadingMid.stepText, '2/3');
-assert('leading aria mid', leadingMid.ariaLabel, 'Line spacing: 2 of 3');
-assert('leading title mid', leadingMid.title, 'Line spacing: 2 of 3');
+assert('leading aria mid', leadingMid.ariaLabel, 'Spacing 2/3');
+assert('leading title mid', leadingMid.title, 'Spacing 2/3');
 
 const leadingFirst = formatStep('leading', 0, 3);
 assert('leading step text first', leadingFirst.stepText, '1/3');
-assert('leading aria first', leadingFirst.ariaLabel, 'Line spacing: 1 of 3');
+assert('leading aria first', leadingFirst.ariaLabel, 'Spacing 1/3');
 
 const leadingLast = formatStep('leading', 2, 3);
 assert('leading step text last', leadingLast.stepText, '3/3');
-assert('leading aria last', leadingLast.ariaLabel, 'Line spacing: 3 of 3');
+assert('leading aria last', leadingLast.ariaLabel, 'Spacing 3/3');
 
 const measureMid = formatStep('measure', 1, 3);
 assert('measure step text mid', measureMid.stepText, '2/3');
-assert('measure aria mid', measureMid.ariaLabel, 'Reading width: 2 of 3');
-assert('measure title mid', measureMid.title, 'Reading width: 2 of 3');
+assert('measure aria mid', measureMid.ariaLabel, 'Width 2/3');
+assert('measure title mid', measureMid.title, 'Width 2/3');
 
 const measureClamped = formatStep('measure', 99, 3);
 assert('measure clamps high index', measureClamped.stepText, '3/3');
-assert('measure clamps high aria', measureClamped.ariaLabel, 'Reading width: 3 of 3');
+assert('measure clamps high aria', measureClamped.ariaLabel, 'Width 3/3');
 
 const syncStep = context.window.khAuthorSuiteEreaderSyncComfortStepButton;
 if (typeof syncStep !== 'function') {
@@ -265,21 +265,100 @@ function makeStepBtn() {
 const spacingBtn = makeStepBtn();
 syncStep(spacingBtn, 'leading', 0, 3);
 assert('sync leading step text', spacingBtn.step.textContent, '1/3');
-assert('sync leading aria', spacingBtn.attrs['aria-label'], 'Line spacing: 1 of 3');
-assert('sync leading title', spacingBtn.attrs.title, 'Line spacing: 1 of 3');
+assert('sync leading aria', spacingBtn.attrs['aria-label'], 'Spacing 1/3');
+assert('sync leading title', spacingBtn.attrs.title, 'Spacing 1/3');
 
 const widthBtn = makeStepBtn();
 syncStep(widthBtn, 'measure', 2, 3);
 assert('sync measure step text', widthBtn.step.textContent, '3/3');
-assert('sync measure aria', widthBtn.attrs['aria-label'], 'Reading width: 3 of 3');
-assert('sync measure title', widthBtn.attrs.title, 'Reading width: 3 of 3');
+assert('sync measure aria', widthBtn.attrs['aria-label'], 'Width 3/3');
+assert('sync measure title', widthBtn.attrs.title, 'Width 3/3');
 
 /* English fallbacks when i18n keys are missing. */
 delete ereaderConfig.i18n.leadingStep;
 delete ereaderConfig.i18n.measureStep;
 const fallback = formatStep('leading', 1, 3);
-assert('leading fallback aria', fallback.ariaLabel, 'Line spacing: 2 of 3');
+assert('leading fallback aria', fallback.ariaLabel, 'Spacing 2/3');
 const fallbackMeasure = formatStep('measure', 0, 3);
-assert('measure fallback aria', fallbackMeasure.ariaLabel, 'Reading width: 1 of 3');
+assert('measure fallback aria', fallbackMeasure.ariaLabel, 'Width 1/3');
+
+/* Exercise the real click handlers and persisted preferences through a full cycle. */
+function loadComfortReader(storage) {
+	const listeners = {};
+	const buttons = {};
+	['leading', 'measure'].forEach(function (kind) {
+		const btn = makeStepBtn();
+		const attr = 'data-kh-' + kind;
+		btn.hasAttribute = function (name) { return name === attr; };
+		btn.getAttribute = function (name) { return name === attr ? '1' : null; };
+		btn.closest = function () { return btn; };
+		buttons['[' + attr + ']'] = btn;
+	});
+	const root = {
+		attrs: {},
+		styles: {},
+		setAttribute(name, value) { this.attrs[name] = String(value); },
+		getAttribute(name) { return Object.prototype.hasOwnProperty.call(this.attrs, name) ? this.attrs[name] : null; },
+		querySelector(sel) { return buttons[sel] || null; },
+		querySelectorAll() { return []; },
+		contains(el) { return Object.values(buttons).includes(el); },
+		addEventListener(type, fn) { listeners[type] = fn; }
+	};
+	root.style = {
+		setProperty(name, value) { root.styles[name] = value; }
+	};
+	const ctx = Object.assign({}, context, {
+		document: Object.assign({}, context.document, {
+			querySelector(sel) { return sel === '.kh-ereader' ? root : null; }
+		}),
+		localStorage: storage,
+		khAuthorSuiteEreader: { resumeThreshold: 15, i18n: {} }
+	});
+	ctx.window = ctx;
+	vm.runInNewContext(source, ctx);
+	return {
+		root,
+		click(kind) {
+			listeners.click({ target: buttons['[data-kh-' + kind + ']'] });
+		},
+		button(kind) {
+			return buttons['[data-kh-' + kind + ']'];
+		}
+	};
+}
+
+[
+	{ kind: 'leading', label: 'Spacing', css: '--kh-ereader-leading', values: ['1.5', '1.7', '1.9'] },
+	{ kind: 'measure', label: 'Width', css: '--kh-ereader-measure', values: ['38rem', '44rem', '52rem'] }
+].forEach(function (control) {
+	const kind = control.kind;
+	const data = {};
+	const storage = {
+		getItem(key) { return Object.prototype.hasOwnProperty.call(data, key) ? data[key] : null; },
+		setItem(key, value) { data[key] = String(value); }
+	};
+	let reader = loadComfortReader(storage);
+
+	function check(index, stage) {
+		const prefix = kind + ' ' + stage;
+		const step = (index + 1) + '/3';
+		assert(prefix + ' rendered index', reader.root.attrs['data-' + kind], String(index));
+		assert(prefix + ' CSS value', reader.root.styles[control.css], control.values[index]);
+		assert(prefix + ' visible step', reader.button(kind).step.textContent, step);
+		assert(prefix + ' aria-label', reader.button(kind).attrs['aria-label'], control.label + ' ' + step);
+		assert(prefix + ' title', reader.button(kind).attrs.title, control.label + ' ' + step);
+	}
+
+	check(1, 'default');
+	[2, 0, 1].forEach(function (index) {
+		reader.click(kind);
+		check(index, 'after clicking to ' + index);
+		assert(kind + ' saved index', JSON.parse(storage.getItem('khAuthorSuiteEreaderPrefs'))[kind], index);
+		if (index === 0) {
+			reader = loadComfortReader(storage);
+			check(0, 'reloaded');
+		}
+	});
+});
 
 console.log('ereader-toolbar tests passed');

@@ -274,11 +274,11 @@ test.describe('feature interactions', () => {
     const leadingBtn = page.locator('[data-kh-leading]');
     const measureBtn = page.locator('[data-kh-measure]');
     await expect(leadingBtn.locator('.kh-ereader-step')).toHaveText('2/3');
-    await expect(leadingBtn).toHaveAttribute('aria-label', 'Line spacing: 2 of 3');
-    await expect(leadingBtn).toHaveAttribute('title', 'Line spacing: 2 of 3');
+    await expect(leadingBtn).toHaveAttribute('aria-label', 'Spacing 2/3');
+    await expect(leadingBtn).toHaveAttribute('title', 'Spacing 2/3');
     await expect(measureBtn.locator('.kh-ereader-step')).toHaveText('2/3');
-    await expect(measureBtn).toHaveAttribute('aria-label', 'Reading width: 2 of 3');
-    await expect(measureBtn).toHaveAttribute('title', 'Reading width: 2 of 3');
+    await expect(measureBtn).toHaveAttribute('aria-label', 'Width 2/3');
+    await expect(measureBtn).toHaveAttribute('title', 'Width 2/3');
 
     if (testInfo.project.name === 'mobile') {
       await expect(aaToggle).toBeVisible();
@@ -324,21 +324,23 @@ test.describe('feature interactions', () => {
       await expect(aaPanel).toHaveClass(/is-open/);
       await leadingBtn.click();
       await expect(leadingBtn.locator('.kh-ereader-step')).toHaveText('3/3');
-      await expect(leadingBtn).toHaveAttribute('aria-label', 'Line spacing: 3 of 3');
+      await expect(leadingBtn).toHaveAttribute('aria-label', 'Spacing 3/3');
       await leadingBtn.click();
       await expect(leadingBtn.locator('.kh-ereader-step')).toHaveText('1/3');
-      await expect(leadingBtn).toHaveAttribute('aria-label', 'Line spacing: 1 of 3');
+      await expect(leadingBtn).toHaveAttribute('aria-label', 'Spacing 1/3');
       await leadingBtn.click();
       await expect(leadingBtn.locator('.kh-ereader-step')).toHaveText('2/3');
 
       await measureBtn.click();
       await expect(measureBtn.locator('.kh-ereader-step')).toHaveText('3/3');
-      await expect(measureBtn).toHaveAttribute('aria-label', 'Reading width: 3 of 3');
+      await expect(measureBtn).toHaveAttribute('aria-label', 'Width 3/3');
       await measureBtn.click();
       await expect(measureBtn.locator('.kh-ereader-step')).toHaveText('1/3');
-      await expect(measureBtn).toHaveAttribute('aria-label', 'Reading width: 1 of 3');
+      await expect(measureBtn).toHaveAttribute('aria-label', 'Width 1/3');
       await measureBtn.click();
       await expect(measureBtn.locator('.kh-ereader-step')).toHaveText('2/3');
+
+      await hygiene.runAxe();
 
       await page.keyboard.press('Escape');
       await expect(aaPanel).not.toHaveClass(/is-open/);
@@ -373,19 +375,19 @@ test.describe('feature interactions', () => {
 
       await leadingBtn.click();
       await expect(leadingBtn.locator('.kh-ereader-step')).toHaveText('3/3');
-      await expect(leadingBtn).toHaveAttribute('aria-label', 'Line spacing: 3 of 3');
+      await expect(leadingBtn).toHaveAttribute('aria-label', 'Spacing 3/3');
       await leadingBtn.click();
       await expect(leadingBtn.locator('.kh-ereader-step')).toHaveText('1/3');
-      await expect(leadingBtn).toHaveAttribute('aria-label', 'Line spacing: 1 of 3');
+      await expect(leadingBtn).toHaveAttribute('aria-label', 'Spacing 1/3');
       await leadingBtn.click();
       await expect(leadingBtn.locator('.kh-ereader-step')).toHaveText('2/3');
 
       await measureBtn.click();
       await expect(measureBtn.locator('.kh-ereader-step')).toHaveText('3/3');
-      await expect(measureBtn).toHaveAttribute('aria-label', 'Reading width: 3 of 3');
+      await expect(measureBtn).toHaveAttribute('aria-label', 'Width 3/3');
       await measureBtn.click();
       await expect(measureBtn.locator('.kh-ereader-step')).toHaveText('1/3');
-      await expect(measureBtn).toHaveAttribute('aria-label', 'Reading width: 1 of 3');
+      await expect(measureBtn).toHaveAttribute('aria-label', 'Width 1/3');
       await measureBtn.click();
       await expect(measureBtn.locator('.kh-ereader-step')).toHaveText('2/3');
 

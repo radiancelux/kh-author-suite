@@ -76,11 +76,11 @@ while ( have_posts() ) :
 					<button type="button" class="kh-ereader-btn" data-kh-font="sans" aria-pressed="false"><?php echo esc_html__( 'Sans', 'kh-author-suite' ); ?></button>
 				</div>
 				<div class="kh-ereader-toolbar-group" role="group" aria-label="<?php echo esc_attr__( 'Comfort', 'kh-author-suite' ); ?>">
-					<button type="button" class="kh-ereader-btn" data-kh-leading="1" aria-label="<?php echo esc_attr__( 'Line spacing: 2 of 3', 'kh-author-suite' ); ?>" title="<?php echo esc_attr__( 'Line spacing: 2 of 3', 'kh-author-suite' ); ?>">
+					<button type="button" class="kh-ereader-btn" data-kh-leading="1" aria-label="<?php echo esc_attr__( 'Spacing 2/3', 'kh-author-suite' ); ?>" title="<?php echo esc_attr__( 'Spacing 2/3', 'kh-author-suite' ); ?>">
 						<span class="kh-ereader-step-label"><?php echo esc_html__( 'Spacing', 'kh-author-suite' ); ?></span>
 						<span class="kh-ereader-step" aria-hidden="true">2/3</span>
 					</button>
-					<button type="button" class="kh-ereader-btn" data-kh-measure="1" aria-label="<?php echo esc_attr__( 'Reading width: 2 of 3', 'kh-author-suite' ); ?>" title="<?php echo esc_attr__( 'Reading width: 2 of 3', 'kh-author-suite' ); ?>">
+					<button type="button" class="kh-ereader-btn" data-kh-measure="1" aria-label="<?php echo esc_attr__( 'Width 2/3', 'kh-author-suite' ); ?>" title="<?php echo esc_attr__( 'Width 2/3', 'kh-author-suite' ); ?>">
 						<span class="kh-ereader-step-label"><?php echo esc_html__( 'Width', 'kh-author-suite' ); ?></span>
 						<span class="kh-ereader-step" aria-hidden="true">2/3</span>
 					</button>
