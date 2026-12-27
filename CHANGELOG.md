@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.1.4 - 2026-12-27
 
-- Tuck the e-reader progress bar under the visible site header (matching toolbar `--kh-ereader-below-header` offset) and keep its stacking below the header.
+- Tuck the e-reader progress bar under the visible site header (matching toolbar `--kh-ereader-below-header` offset) and keep its stacking below the header (#14 / #13).
 - Exit Focus mode with `Escape`, closing the mobile “Aa” display panel first when open.
 - Keep the toolbar collapse control’s `aria-label` / `title` in sync instead of replacing button text with a chevron glyph.
 - Compact the mobile e-reader toolbar behind an accessible “Aa” display settings panel.
