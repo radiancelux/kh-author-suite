@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.1.3 - 2026-12-27
 
-- Auto-hide the short-story e-reader toolbar on scroll down and reveal it on scroll up, matching the site header auto-hide behavior (reduced motion, keyboard focus, open drawers/dialogs), while keeping the reading progress bar visible and avoiding collisions with the sticky site header on non-Focus story pages.
+- Auto-hide the short-story e-reader toolbar on scroll down and reveal it on scroll up, matching the main site header (#11 / #10).
+- Keep the reading progress bar visible while the toolbar hides; sit cleanly below sticky headers and avoid blank gaps when static headers have scrolled away.
+- Preserve Focus mode, manual toolbar collapse, open drawers/dialogs, keyboard focus, and reduced-motion preferences.
 
 ## 1.1.2
 
