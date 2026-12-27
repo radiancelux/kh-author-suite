@@ -130,6 +130,49 @@
 
 	window.khAuthorSuiteEreaderToolbarDecide = decideToolbar;
 
+	/**
+	 * Visible site-header occupancy at the top of the viewport (px).
+	 * Used so the sticky toolbar can sit under a sticky/fixed header without
+	 * leaving a blank gap when a static/relative header has scrolled away.
+	 *
+	 * @param {object} input
+	 * @param {boolean} [input.focusMode]
+	 * @param {boolean} [input.present]
+	 * @param {boolean} [input.headerHidden]
+	 * @param {string} [input.display]
+	 * @param {string} [input.visibility]
+	 * @param {string} [input.position]
+	 * @param {{ top?: number, bottom?: number, height?: number }} [input.rect]
+	 * @param {number} [input.offsetHeight]
+	 * @return {number}
+	 */
+	function visibleHeaderOffset(input) {
+		input = input || {};
+		if (input.focusMode || !input.present || input.headerHidden) {
+			return 0;
+		}
+		if (input.display === 'none' || input.visibility === 'hidden') {
+			return 0;
+		}
+		var rect = input.rect || {};
+		var bottom = typeof rect.bottom === 'number' ? rect.bottom : 0;
+		if (bottom <= 0) {
+			return 0;
+		}
+		var height = Math.round(rect.height) || Math.round(input.offsetHeight) || 0;
+		if (height <= 0) {
+			return 0;
+		}
+		/*
+		 * Clamp to the on-screen overlap from the top of the viewport.
+		 * Sticky/fixed headers usually report bottom ≈ height (or height + admin-bar top).
+		 * Static/relative headers that have partially scrolled away report bottom < height.
+		 */
+		return Math.max(0, Math.min(height, Math.round(bottom)));
+	}
+
+	window.khAuthorSuiteEreaderVisibleHeaderOffset = visibleHeaderOffset;
+
 	function init() {
 		var root = document.querySelector('.kh-ereader');
 		if (!root) {
@@ -186,18 +229,26 @@
 		}
 
 		function measureHeaderOffset() {
-			if (document.body.classList.contains('kh-ereader-focus')) {
-				return 0;
-			}
 			var header = siteHeaderEl();
-			if (!header || header.classList.contains('kh-header-hidden')) {
-				return 0;
+			if (!header) {
+				return visibleHeaderOffset({ present: false });
 			}
 			var style = window.getComputedStyle(header);
-			if (style.display === 'none' || style.visibility === 'hidden') {
-				return 0;
-			}
-			return Math.round(header.getBoundingClientRect().height) || header.offsetHeight || 0;
+			var rect = header.getBoundingClientRect();
+			return visibleHeaderOffset({
+				focusMode: document.body.classList.contains('kh-ereader-focus'),
+				present: true,
+				headerHidden: header.classList.contains('kh-header-hidden'),
+				display: style.display,
+				visibility: style.visibility,
+				position: style.position,
+				rect: {
+					top: rect.top,
+					bottom: rect.bottom,
+					height: rect.height
+				},
+				offsetHeight: header.offsetHeight
+			});
 		}
 
 		function syncHeaderOffset() {

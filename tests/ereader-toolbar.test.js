@@ -84,4 +84,79 @@ context.window.khAuthorSuiteHeaderDecide = function () {
 };
 assert('delegates hide from shared header decide', decide(240, 180, base), 'hide');
 
+const visibleOffset = context.window.khAuthorSuiteEreaderVisibleHeaderOffset;
+if (typeof visibleOffset !== 'function') {
+	throw new Error('ereader visible header offset helper was not exported');
+}
+
+assert(
+	'sticky header at top uses full height',
+	visibleOffset({
+		present: true,
+		position: 'sticky',
+		display: 'block',
+		visibility: 'visible',
+		rect: { top: 0, bottom: 80, height: 80 }
+	}),
+	80
+);
+assert(
+	'sticky header below admin bar uses header height not bottom',
+	visibleOffset({
+		present: true,
+		position: 'sticky',
+		display: 'block',
+		visibility: 'visible',
+		rect: { top: 32, bottom: 112, height: 80 }
+	}),
+	80
+);
+assert(
+	'non-sticky scrolled-offscreen header returns 0',
+	visibleOffset({
+		present: true,
+		position: 'relative',
+		display: 'block',
+		visibility: 'visible',
+		rect: { top: -120, bottom: -40, height: 80 },
+		offsetHeight: 80
+	}),
+	0
+);
+assert(
+	'static header partially past top clamps to visible remnant',
+	visibleOffset({
+		present: true,
+		position: 'static',
+		display: 'block',
+		visibility: 'visible',
+		rect: { top: -50, bottom: 30, height: 80 }
+	}),
+	30
+);
+assert(
+	'hidden autohide class returns 0',
+	visibleOffset({
+		present: true,
+		headerHidden: true,
+		position: 'sticky',
+		display: 'block',
+		visibility: 'visible',
+		rect: { top: 0, bottom: 80, height: 80 }
+	}),
+	0
+);
+assert(
+	'focus mode returns 0',
+	visibleOffset({
+		focusMode: true,
+		present: true,
+		position: 'sticky',
+		display: 'block',
+		visibility: 'visible',
+		rect: { top: 0, bottom: 80, height: 80 }
+	}),
+	0
+);
+
 console.log('ereader-toolbar tests passed');
