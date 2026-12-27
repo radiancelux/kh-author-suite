@@ -98,6 +98,8 @@ body.kh-dark-blocksy .kh-stories-archive-lead {
 .kh-ereader {
 	/* --kh-ereader-below-header: site header height when visible (0 when hidden/focus). */
 	--kh-ereader-below-header: 0px;
+	/* --kh-ereader-resume-pad: reserved space while the fixed resume prompt is visible. */
+	--kh-ereader-resume-pad: 0px;
 	--kh-ereader-bg: #0f1115;
 	--kh-ereader-fg: #d5d9e2;
 	--kh-ereader-heading: #f8f9fa;
@@ -113,7 +115,7 @@ body.kh-dark-blocksy .kh-stories-archive-lead {
 	background: var(--kh-ereader-bg);
 	color: var(--kh-ereader-fg);
 	min-height: 70vh;
-	padding: 0 0 72px;
+	padding: 0 0 calc(72px + var(--kh-ereader-resume-pad, 0px));
 }
 
 .kh-ereader[data-theme="sepia"] {
@@ -264,7 +266,7 @@ body.admin-bar .kh-ereader-toolbar {
 .kh-ereader-resume {
 	position: fixed;
 	left: 50%;
-	bottom: 18px;
+	bottom: calc(18px + env(safe-area-inset-bottom, 0px));
 	transform: translateX(-50%);
 	z-index: 1002;
 	width: min(42rem, calc(100% - 24px));

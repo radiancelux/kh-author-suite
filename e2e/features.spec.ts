@@ -266,6 +266,83 @@ test.describe('feature interactions', () => {
       expect(parseFloat(stacking.below) || 0).toBeGreaterThan(0);
     }
 
+    // Header hide/reveal transitionend re-syncs --kh-ereader-below-header (issue #19).
+    const transitionSync = await page.evaluate(async () => {
+      const root = document.querySelector('.kh-ereader') as HTMLElement | null;
+      const headerEl = document.querySelector(
+        'header#header.ct-header, .site-header',
+      ) as HTMLElement | null;
+      if (!root || !headerEl) {
+        return null;
+      }
+      headerEl.classList.add('kh-header-hidden');
+      headerEl.dispatchEvent(new Event('transitionrun'));
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      headerEl.dispatchEvent(
+        new TransitionEvent('transitionend', { propertyName: 'transform', bubbles: true }),
+      );
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const hiddenBelow = getComputedStyle(root).getPropertyValue('--kh-ereader-below-header').trim();
+
+      headerEl.classList.remove('kh-header-hidden');
+      headerEl.dispatchEvent(new Event('transitionrun'));
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      headerEl.dispatchEvent(
+        new TransitionEvent('transitionend', { propertyName: 'transform', bubbles: true }),
+      );
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      window.dispatchEvent(new Event('resize'));
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const revealedBelow = getComputedStyle(root).getPropertyValue('--kh-ereader-below-header').trim();
+      return {
+        hiddenBelow: parseFloat(hiddenBelow) || 0,
+        revealedBelow: parseFloat(revealedBelow) || 0,
+      };
+    });
+    expect(transitionSync).not.toBeNull();
+    if (transitionSync) {
+      expect(transitionSync.hiddenBelow).toBe(0);
+      expect(transitionSync.revealedBelow).toBeGreaterThan(0);
+    }
+
+    // Resume prompt reserves bottom padding and clears when dismissed (issue #19).
+    const resumePad = await page.evaluate(async () => {
+      const root = document.querySelector('.kh-ereader') as HTMLElement | null;
+      const resume = document.querySelector('.kh-ereader-resume') as HTMLElement | null;
+      if (!root || !resume) {
+        return null;
+      }
+      const storyId = root.getAttribute('data-story-id') || '';
+      localStorage.setItem(
+        `khAuthorSuiteEreaderPos:${storyId}`,
+        JSON.stringify({ y: 400, pct: 40, t: Date.now() }),
+      );
+      // Force-show the prompt the same way init does after a qualifying save.
+      resume.hidden = false;
+      resume.classList.add('is-visible');
+      window.dispatchEvent(new Event('resize'));
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const padVisible = getComputedStyle(root).getPropertyValue('--kh-ereader-resume-pad').trim();
+      const height = resume.offsetHeight;
+      const go = resume.querySelector('.kh-ereader-resume-go') as HTMLButtonElement | null;
+      go?.click();
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const padAfter = getComputedStyle(root).getPropertyValue('--kh-ereader-resume-pad').trim();
+      return {
+        padVisible: parseFloat(padVisible) || 0,
+        height,
+        padAfter: parseFloat(padAfter) || 0,
+        hidden: resume.hidden,
+      };
+    });
+    expect(resumePad).not.toBeNull();
+    if (resumePad) {
+      expect(resumePad.height).toBeGreaterThan(0);
+      expect(resumePad.padVisible).toBeGreaterThanOrEqual(resumePad.height);
+      expect(resumePad.padAfter).toBe(0);
+      expect(resumePad.hidden).toBe(true);
+    }
+
     await focusBtn.click();
     await expect(page.locator('body')).toHaveClass(/kh-ereader-focus/);
     await page.keyboard.press('Escape');
