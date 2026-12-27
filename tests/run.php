@@ -295,6 +295,15 @@ if ( 0 !== $code ) {
 	kh_pass( 'header autohide JS tests' );
 }
 
+$node = array();
+$code = 0;
+exec( 'node ' . escapeshellarg( $root . '/tests/ereader-toolbar.test.js' ) . ' 2>&1', $node, $code );
+if ( 0 !== $code ) {
+	kh_fail( 'ereader toolbar JS tests: ' . implode( ' ', $node ) );
+} else {
+	kh_pass( 'ereader toolbar JS tests' );
+}
+
 $spine = KH_Author_Suite_KDP::spine_from_pages( 300, 'cream' );
 if ( abs( $spine - 0.75 ) > 0.0001 ) {
 	kh_fail( 'cream spine for 300 pages expected 0.75, got ' . $spine );

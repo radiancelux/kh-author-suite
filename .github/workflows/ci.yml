@@ -38,6 +38,7 @@ jobs:
           node --check assets/js/trailer-video-block.js
           node --check assets/js/header-autohide.js
           node tests/header-autohide.test.js
+          node tests/ereader-toolbar.test.js
 
       - name: Build installable zip
         run: bash scripts/build-zip.sh

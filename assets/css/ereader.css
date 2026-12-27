@@ -169,8 +169,10 @@ body.admin-bar .kh-ereader-progress {
 }
 
 .kh-ereader-toolbar {
+	/* --kh-ereader-below-header: site header height when visible (0 when hidden/focus). */
+	--kh-ereader-below-header: 0px;
 	position: sticky;
-	top: calc(var(--admin-bar, 0px) + 3px);
+	top: calc(var(--admin-bar, 0px) + var(--kh-ereader-below-header, 0px) + 3px);
 	z-index: 1000;
 	display: flex;
 	flex-wrap: wrap;
@@ -181,10 +183,22 @@ body.admin-bar .kh-ereader-progress {
 	background: color-mix(in srgb, var(--kh-ereader-bg) 88%, transparent);
 	backdrop-filter: blur(10px);
 	border-bottom: 1px solid var(--kh-ereader-border);
+	transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body.admin-bar .kh-ereader-toolbar {
-	top: 35px;
+	top: calc(32px + var(--kh-ereader-below-header, 0px) + 3px);
+}
+
+.kh-ereader-toolbar.kh-ereader-toolbar-hidden {
+	/* Clear the toolbar itself, the site-header offset, and a small gap. */
+	transform: translateY(calc(-100% - var(--kh-ereader-below-header, 0px) - 8px));
+	pointer-events: none;
+}
+
+.kh-ereader-toolbar:focus-within {
+	transform: none;
+	pointer-events: auto;
 }
 
 .kh-ereader-toolbar.is-collapsed .kh-ereader-toolbar-group:not(:last-child) {
@@ -441,9 +455,14 @@ body.kh-ereader-focus .hero-section {
 	display: none !important;
 }
 
-body.kh-ereader-focus .kh-ereader-progress,
-body.kh-ereader-focus .kh-ereader-toolbar {
+body.kh-ereader-focus .kh-ereader-progress {
 	top: 0;
+}
+
+body.kh-ereader-focus .kh-ereader-toolbar {
+	/* Focus mode hides the site header; keep toolbar under the progress bar only. */
+	--kh-ereader-below-header: 0px;
+	top: 3px;
 }
 
 body.admin-bar.kh-ereader-focus .kh-ereader-progress {
@@ -482,17 +501,24 @@ body.admin-bar.kh-ereader-focus .kh-ereader-toolbar {
 	}
 
 	body.admin-bar .kh-ereader-toolbar {
+		top: calc(46px + var(--kh-ereader-below-header, 0px) + 3px);
+	}
+
+	body.admin-bar.kh-ereader-focus .kh-ereader-toolbar {
 		top: 49px;
 	}
 }
 
 @media (max-width: 600px) {
-	body.admin-bar .kh-ereader-progress,
-	body.admin-bar .kh-ereader-toolbar {
+	body.admin-bar .kh-ereader-progress {
 		top: 0;
 	}
 
 	body.admin-bar .kh-ereader-toolbar {
+		top: calc(var(--kh-ereader-below-header, 0px) + 3px);
+	}
+
+	body.admin-bar.kh-ereader-focus .kh-ereader-toolbar {
 		top: 3px;
 	}
 }
@@ -594,5 +620,14 @@ body.admin-bar.kh-ereader-focus .kh-ereader-toolbar {
 @media (prefers-reduced-motion: reduce) {
 	.kh-ereader-progress-bar {
 		transition: none;
+	}
+
+	.kh-ereader-toolbar {
+		transition: none;
+	}
+
+	.kh-ereader-toolbar.kh-ereader-toolbar-hidden {
+		transform: none;
+		pointer-events: auto;
 	}
 }

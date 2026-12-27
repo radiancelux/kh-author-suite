@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Auto-hide the short-story e-reader toolbar on scroll down and reveal it on scroll up, matching the site header auto-hide behavior (reduced motion, keyboard focus, open drawers/dialogs), while keeping the reading progress bar visible and avoiding collisions with the sticky site header on non-Focus story pages.
+
 ## 1.1.2
 
 - Count draft, pending, future, and private child chapters in the wp-admin All Short Stories Reading time column when the current user can edit the parent, so unpublished serialized stories show `X ch · Y min` instead of the parent intro estimate.
