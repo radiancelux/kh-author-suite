@@ -387,6 +387,51 @@ foreach ( $needles as $haystack => $list ) {
 }
 kh_pass( 'production selectors preserved' );
 
+// --- E-reader polish selectors (progress offset, Aa panel, collapse a11y) ---
+$ereader_css = file_get_contents( $root . '/assets/css/ereader.css' );
+$ereader_js  = file_get_contents( $root . '/assets/js/ereader.js' );
+$story_tpl   = file_get_contents( $root . '/templates/single-kh_short_story.php' );
+$ereader_needles = array(
+	$ereader_css => array(
+		'--kh-ereader-below-header',
+		'.kh-ereader-progress',
+		'z-index: 998',
+		'.kh-ereader-toolbar-panel',
+		'.kh-ereader-display-toggle',
+		'@media (max-width: 720px)',
+	),
+	$ereader_js  => array(
+		"key !== 'Escape'",
+		'kh-ereader-focus',
+		'data-kh-aa-toggle',
+		'khAuthorSuiteEreaderSyncCollapseButton',
+		'closeAaPanel',
+	),
+	$story_tpl   => array(
+		'kh-ereader-aa-panel',
+		'data-kh-aa-toggle',
+		'Reading display settings',
+		'kh-ereader-toolbar-collapse-icon',
+		'Collapse reading controls',
+		'aria-label',
+		'title',
+	),
+);
+foreach ( $ereader_needles as $haystack => $list ) {
+	foreach ( $list as $needle ) {
+		if ( ! is_string( $haystack ) || ! str_contains( $haystack, $needle ) ) {
+			kh_fail( 'Missing e-reader polish marker ' . $needle );
+		}
+	}
+}
+if ( is_string( $ereader_css ) && preg_match( '/\.kh-ereader-progress\s*\{[^}]*z-index:\s*1001/', $ereader_css ) ) {
+	kh_fail( 'progress bar should not use z-index 1001 over the site header' );
+}
+if ( is_string( $ereader_js ) && str_contains( $ereader_js, "btn.textContent = collapsed" ) ) {
+	kh_fail( 'collapse toggle must not wipe button textContent' );
+}
+kh_pass( 'e-reader polish markers' );
+
 if ( $failures > 0 ) {
 	fwrite( STDERR, "\n{$failures} check(s) failed.\n" );
 	exit( 1 );

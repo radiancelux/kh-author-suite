@@ -192,4 +192,134 @@ test.describe('feature interactions', () => {
     await expect(page.locator('.kh-ereader-toolbar')).toBeVisible();
     hygiene.assertNoRuntimeErrors();
   });
+
+  test('short story e-reader polish: progress offset, Escape, collapse a11y, mobile Aa', async ({
+    page,
+  }, testInfo) => {
+    const hygiene = new PageHygiene(page);
+    hygiene.attach();
+    await gotoPath(page, paths.storySingle);
+
+    const ereader = page.locator('.kh-ereader');
+    const progress = page.locator('.kh-ereader-progress');
+    const toolbar = page.locator('.kh-ereader-toolbar');
+    const collapse = page.locator('.kh-ereader-toolbar-collapse');
+    const focusBtn = page.locator('[data-kh-focus]');
+    const aaToggle = page.locator('[data-kh-aa-toggle]');
+    const aaPanel = page.locator('[data-kh-aa-panel]');
+    const header = page.locator('header#header.ct-header, .site-header').first();
+
+    await expect(ereader).toBeVisible();
+    await expect(toolbar).toBeVisible();
+
+    await expect(collapse).toHaveAttribute('aria-label', 'Collapse reading controls');
+    await expect(collapse).toHaveAttribute('title', 'Collapse reading controls');
+    await expect(collapse).toHaveAttribute('aria-expanded', 'true');
+    await expect(collapse.locator('.kh-ereader-toolbar-collapse-icon')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+
+    await collapse.click();
+    await expect(toolbar).toHaveClass(/is-collapsed/);
+    await expect(collapse).toHaveAttribute('aria-label', 'Expand reading controls');
+    await expect(collapse).toHaveAttribute('title', 'Expand reading controls');
+    await expect(collapse).toHaveAttribute('aria-expanded', 'false');
+    await expect(collapse.locator('.kh-ereader-toolbar-collapse-icon')).toHaveText('▾');
+    await collapse.click();
+    await expect(toolbar).not.toHaveClass(/is-collapsed/);
+    await expect(collapse).toHaveAttribute('aria-label', 'Collapse reading controls');
+
+    // Progress bar sits under a still-visible site header (keep scroll under autohide threshold).
+    const stacking = await page.evaluate(async () => {
+      const progressEl = document.querySelector('.kh-ereader-progress') as HTMLElement | null;
+      const headerEl = document.querySelector(
+        'header#header.ct-header, .site-header',
+      ) as HTMLElement | null;
+      if (!progressEl || !headerEl) {
+        return null;
+      }
+      headerEl.classList.remove('kh-header-hidden');
+      window.scrollTo(0, 24);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      window.dispatchEvent(new Event('resize'));
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const progressTop = progressEl.getBoundingClientRect().top;
+      const headerBottom = headerEl.getBoundingClientRect().bottom;
+      const progressZ = parseInt(getComputedStyle(progressEl).zIndex || '0', 10);
+      const headerZ = parseInt(getComputedStyle(headerEl).zIndex || '0', 10);
+      const below = getComputedStyle(progressEl).getPropertyValue('--kh-ereader-below-header').trim();
+      return {
+        progressTop,
+        headerBottom,
+        progressZ,
+        headerZ,
+        below,
+        headerHidden: headerEl.classList.contains('kh-header-hidden'),
+      };
+    });
+    expect(stacking).not.toBeNull();
+    if (stacking) {
+      expect(stacking.headerHidden).toBe(false);
+      expect(stacking.progressZ).toBeLessThanOrEqual(stacking.headerZ);
+      expect(stacking.progressTop).toBeGreaterThanOrEqual(stacking.headerBottom - 2);
+      expect(parseFloat(stacking.below) || 0).toBeGreaterThan(0);
+    }
+
+    await focusBtn.click();
+    await expect(page.locator('body')).toHaveClass(/kh-ereader-focus/);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('body')).not.toHaveClass(/kh-ereader-focus/);
+
+    if (testInfo.project.name === 'mobile') {
+      await expect(aaToggle).toBeVisible();
+      await expect(aaToggle).toHaveAttribute('aria-label', 'Reading display settings');
+      await expect(aaToggle).toHaveAttribute('aria-controls', 'kh-ereader-aa-panel');
+
+      const toolbarBox = await toolbar.boundingBox();
+      expect(toolbarBox).not.toBeNull();
+      if (toolbarBox) {
+        expect(toolbarBox.height).toBeLessThan(64);
+      }
+
+      await aaToggle.click();
+      await expect(aaToggle).toHaveAttribute('aria-expanded', 'true');
+      await expect(aaPanel).toHaveClass(/is-open/);
+      await expect(aaPanel.locator('[data-kh-theme="sepia"]')).toBeVisible();
+
+      await page.keyboard.press('Escape');
+      await expect(aaPanel).not.toHaveClass(/is-open/);
+      await expect(aaToggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(aaToggle).toBeFocused();
+
+      await focusBtn.click();
+      await expect(page.locator('body')).toHaveClass(/kh-ereader-focus/);
+      await aaToggle.click();
+      await expect(aaPanel).toHaveClass(/is-open/);
+      await page.keyboard.press('Escape');
+      await expect(aaPanel).not.toHaveClass(/is-open/);
+      await expect(page.locator('body')).toHaveClass(/kh-ereader-focus/);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('body')).not.toHaveClass(/kh-ereader-focus/);
+
+      await aaToggle.click();
+      await expect(aaPanel).toHaveClass(/is-open/);
+      // Scroll and click near the bottom of the viewport, clear of the Aa popover.
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(150);
+      const viewport = page.viewportSize();
+      expect(viewport).not.toBeNull();
+      if (viewport) {
+        await page.mouse.click(Math.floor(viewport.width / 2), Math.floor(viewport.height - 40));
+      }
+      await expect(aaPanel).not.toHaveClass(/is-open/);
+
+      await hygiene.runAxe();
+    } else {
+      await expect(aaToggle).toBeHidden();
+      await expect(aaPanel.locator('[data-kh-theme="dark"]')).toBeVisible();
+    }
+
+    hygiene.assertNoRuntimeErrors();
+  });
 });

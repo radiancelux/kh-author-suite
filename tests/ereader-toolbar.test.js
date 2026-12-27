@@ -159,4 +159,53 @@ assert(
 	0
 );
 
+const syncCollapse = context.window.khAuthorSuiteEreaderSyncCollapseButton;
+if (typeof syncCollapse !== 'function') {
+	throw new Error('ereader collapse sync helper was not exported');
+}
+
+function makeCollapseBtn() {
+	const attrs = {};
+	const icon = {
+		textContent: '▴',
+		attrs: { 'aria-hidden': 'true' },
+		setAttribute(name, value) {
+			this.attrs[name] = String(value);
+		}
+	};
+	return {
+		attrs,
+		icon,
+		setAttribute(name, value) {
+			attrs[name] = String(value);
+		},
+		querySelector(sel) {
+			return sel === '.kh-ereader-toolbar-collapse-icon' ? icon : null;
+		}
+	};
+}
+
+context.window.khAuthorSuiteEreader = {
+	resumeThreshold: 15,
+	i18n: {
+		collapse: 'Collapse reading controls',
+		expand: 'Expand reading controls'
+	}
+};
+
+const expandedBtn = makeCollapseBtn();
+syncCollapse(expandedBtn, false);
+assert('collapse aria-expanded when open', expandedBtn.attrs['aria-expanded'], 'true');
+assert('collapse aria-label when open', expandedBtn.attrs['aria-label'], 'Collapse reading controls');
+assert('collapse title when open', expandedBtn.attrs.title, 'Collapse reading controls');
+assert('collapse glyph when open', expandedBtn.icon.textContent, '▴');
+assert('collapse glyph aria-hidden', expandedBtn.icon.attrs['aria-hidden'], 'true');
+
+const collapsedBtn = makeCollapseBtn();
+syncCollapse(collapsedBtn, true);
+assert('collapse aria-expanded when collapsed', collapsedBtn.attrs['aria-expanded'], 'false');
+assert('collapse aria-label when collapsed', collapsedBtn.attrs['aria-label'], 'Expand reading controls');
+assert('collapse title when collapsed', collapsedBtn.attrs.title, 'Expand reading controls');
+assert('collapse glyph when collapsed', collapsedBtn.icon.textContent, '▾');
+
 console.log('ereader-toolbar tests passed');

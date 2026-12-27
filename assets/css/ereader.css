@@ -96,6 +96,8 @@ body.kh-dark-blocksy .kh-stories-archive-lead {
 /* ----- E-reader shell ----- */
 
 .kh-ereader {
+	/* --kh-ereader-below-header: site header height when visible (0 when hidden/focus). */
+	--kh-ereader-below-header: 0px;
 	--kh-ereader-bg: #0f1115;
 	--kh-ereader-fg: #d5d9e2;
 	--kh-ereader-heading: #f8f9fa;
@@ -150,14 +152,15 @@ body.kh-ereader-view:has(.kh-ereader[data-theme="light"]) {
 
 .kh-ereader-progress {
 	position: sticky;
-	top: var(--admin-bar, 0px);
-	z-index: 1001;
+	/* Sit under the site header (z-index 999) rather than painting over it. */
+	top: calc(var(--admin-bar, 0px) + var(--kh-ereader-below-header, 0px));
+	z-index: 998;
 	height: 3px;
 	background: transparent;
 }
 
 body.admin-bar .kh-ereader-progress {
-	top: 32px;
+	top: calc(32px + var(--kh-ereader-below-header, 0px));
 }
 
 .kh-ereader-progress-bar {
@@ -169,8 +172,6 @@ body.admin-bar .kh-ereader-progress {
 }
 
 .kh-ereader-toolbar {
-	/* --kh-ereader-below-header: site header height when visible (0 when hidden/focus). */
-	--kh-ereader-below-header: 0px;
 	position: sticky;
 	top: calc(var(--admin-bar, 0px) + var(--kh-ereader-below-header, 0px) + 3px);
 	z-index: 1000;
@@ -201,14 +202,30 @@ body.admin-bar .kh-ereader-toolbar {
 	pointer-events: auto;
 }
 
-.kh-ereader-toolbar.is-collapsed .kh-ereader-toolbar-group:not(:last-child) {
+.kh-ereader-toolbar.is-collapsed .kh-ereader-toolbar-panel,
+.kh-ereader-toolbar.is-collapsed .kh-ereader-display-toggle {
 	display: none;
+}
+
+.kh-ereader-toolbar-panel {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+	align-items: center;
+	justify-content: center;
 }
 
 .kh-ereader-toolbar-group {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 6px;
+}
+
+.kh-ereader-display-toggle {
+	display: none;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	min-width: 2.5rem;
 }
 
 .kh-ereader-btn {
@@ -455,13 +472,18 @@ body.kh-ereader-focus .hero-section {
 	display: none !important;
 }
 
+body.kh-ereader-focus .kh-ereader,
+body.kh-ereader-focus .kh-ereader-progress,
+body.kh-ereader-focus .kh-ereader-toolbar {
+	/* Focus mode hides the site header; keep chrome under the progress bar only. */
+	--kh-ereader-below-header: 0px;
+}
+
 body.kh-ereader-focus .kh-ereader-progress {
 	top: 0;
 }
 
 body.kh-ereader-focus .kh-ereader-toolbar {
-	/* Focus mode hides the site header; keep toolbar under the progress bar only. */
-	--kh-ereader-below-header: 0px;
 	top: 3px;
 }
 
@@ -497,11 +519,15 @@ body.admin-bar.kh-ereader-focus .kh-ereader-toolbar {
 
 @media (max-width: 782px) {
 	body.admin-bar .kh-ereader-progress {
-		top: 46px;
+		top: calc(46px + var(--kh-ereader-below-header, 0px));
 	}
 
 	body.admin-bar .kh-ereader-toolbar {
 		top: calc(46px + var(--kh-ereader-below-header, 0px) + 3px);
+	}
+
+	body.admin-bar.kh-ereader-focus .kh-ereader-progress {
+		top: 46px;
 	}
 
 	body.admin-bar.kh-ereader-focus .kh-ereader-toolbar {
@@ -509,13 +535,63 @@ body.admin-bar.kh-ereader-focus .kh-ereader-toolbar {
 	}
 }
 
+@media (max-width: 720px) {
+	.kh-ereader-toolbar {
+		flex-wrap: nowrap;
+		justify-content: flex-end;
+		gap: 8px;
+		padding: 8px 10px;
+	}
+
+	.kh-ereader-display-toggle {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.kh-ereader-toolbar-panel {
+		position: absolute;
+		left: 10px;
+		right: 10px;
+		top: calc(100% + 6px);
+		z-index: 1001;
+		display: none;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 10px;
+		padding: 12px;
+		background: color-mix(in srgb, var(--kh-ereader-bg) 94%, transparent);
+		backdrop-filter: blur(10px);
+		border: 1px solid var(--kh-ereader-border);
+		border-radius: 12px;
+		box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+	}
+
+	.kh-ereader-toolbar-panel.is-open {
+		display: flex;
+	}
+
+	.kh-ereader-toolbar-panel .kh-ereader-toolbar-group {
+		justify-content: flex-start;
+	}
+
+	.kh-ereader-toolbar-controls {
+		flex: 0 0 auto;
+		flex-wrap: nowrap;
+	}
+}
+
 @media (max-width: 600px) {
 	body.admin-bar .kh-ereader-progress {
-		top: 0;
+		top: var(--kh-ereader-below-header, 0px);
 	}
 
 	body.admin-bar .kh-ereader-toolbar {
 		top: calc(var(--kh-ereader-below-header, 0px) + 3px);
+	}
+
+	body.admin-bar.kh-ereader-focus .kh-ereader-progress {
+		top: 0;
 	}
 
 	body.admin-bar.kh-ereader-focus .kh-ereader-toolbar {

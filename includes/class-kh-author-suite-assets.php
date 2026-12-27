@@ -163,11 +163,14 @@ class KH_Author_Suite_Assets {
 					'storyId'          => $post_id,
 					'resumeThreshold'  => 15,
 					'i18n'             => array(
-						'resume'     => __( 'Continue where you left off', 'kh-author-suite' ),
-						'resumeBtn'  => __( 'Resume', 'kh-author-suite' ),
-						'startOver'  => __( 'Start over', 'kh-author-suite' ),
-						'focusOn'    => __( 'Focus mode', 'kh-author-suite' ),
-						'focusOff'   => __( 'Exit focus', 'kh-author-suite' ),
+						'resume'           => __( 'Continue where you left off', 'kh-author-suite' ),
+						'resumeBtn'        => __( 'Resume', 'kh-author-suite' ),
+						'startOver'        => __( 'Start over', 'kh-author-suite' ),
+						'focusOn'          => __( 'Focus mode', 'kh-author-suite' ),
+						'focusOff'         => __( 'Exit focus', 'kh-author-suite' ),
+						'collapse'         => __( 'Collapse reading controls', 'kh-author-suite' ),
+						'expand'           => __( 'Expand reading controls', 'kh-author-suite' ),
+						'displaySettings'  => __( 'Reading display settings', 'kh-author-suite' ),
 					),
 				)
 			);
