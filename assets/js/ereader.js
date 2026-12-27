@@ -243,6 +243,45 @@
 	window.khAuthorSuiteEreaderVisibleHeaderOffset = visibleHeaderOffset;
 
 	/**
+	 * Bottom space (px) to reserve while the fixed resume prompt is visible.
+	 *
+	 * @param {object} input
+	 * @param {boolean} [input.visible]
+	 * @param {number} [input.height] Prompt offsetHeight / rendered height
+	 * @param {number} [input.bottomOffset] CSS `bottom` (e.g. 18)
+	 * @param {number} [input.safeArea] env(safe-area-inset-bottom)
+	 * @return {number}
+	 */
+	function resumeReservePadding(input) {
+		input = input || {};
+		if (!input.visible) {
+			return 0;
+		}
+		var height = Math.max(0, Math.round(input.height) || 0);
+		var bottom = Math.max(0, Math.round(input.bottomOffset) || 0);
+		var safe = Math.max(0, Math.round(input.safeArea) || 0);
+		return height + bottom + safe;
+	}
+
+	window.khAuthorSuiteEreaderResumeReservePadding = resumeReservePadding;
+
+	/**
+	 * True when a transition event targets the header transform used by autohide.
+	 *
+	 * @param {TransitionEvent|object|null} event
+	 * @return {boolean}
+	 */
+	function isHeaderTransformTransition(event) {
+		if (!event) {
+			return true;
+		}
+		var prop = event.propertyName || '';
+		return !prop || prop === 'transform' || prop.indexOf('transform') !== -1;
+	}
+
+	window.khAuthorSuiteEreaderIsHeaderTransformTransition = isHeaderTransformTransition;
+
+	/**
 	 * Sync collapse control accessible name + glyph.
 	 *
 	 * @param {HTMLElement} btn
@@ -398,17 +437,31 @@
 			return document.querySelector(headerSelector);
 		}
 
-		function measureHeaderOffset() {
+		/* Track site-header CSS hide/reveal so --kh-ereader-below-header stays flush. */
+		var headerTransitionTracking = false;
+		var headerTransitionRaf = 0;
+
+		function measureHeaderOffset(options) {
+			options = options || {};
 			var header = siteHeaderEl();
 			if (!header) {
 				return visibleHeaderOffset({ present: false });
 			}
 			var style = window.getComputedStyle(header);
 			var rect = header.getBoundingClientRect();
+			var hidden = header.classList.contains('kh-header-hidden');
+			/*
+			 * During an active transform transition, trust live geometry so the
+			 * toolbar/progress track the animating header instead of jumping on
+			 * the kh-header-hidden class flip (which finishes ~0.28s earlier).
+			 */
+			if (options.live || headerTransitionTracking) {
+				hidden = false;
+			}
 			return visibleHeaderOffset({
 				focusMode: document.body.classList.contains('kh-ereader-focus'),
 				present: true,
-				headerHidden: header.classList.contains('kh-header-hidden'),
+				headerHidden: hidden,
 				display: style.display,
 				visibility: style.visibility,
 				position: style.position,
@@ -432,8 +485,8 @@
 			}
 		}
 
-		function syncHeaderOffset() {
-			var offset = measureHeaderOffset();
+		function syncHeaderOffset(options) {
+			var offset = measureHeaderOffset(options);
 			/*
 			 * Progress always tracks the live header occupancy so it tucks under
 			 * a visible header and rises when the header hides.
@@ -457,6 +510,102 @@
 				}
 			}
 			toolbar.style.setProperty('--kh-ereader-below-header', offset + 'px');
+		}
+
+		function stopHeaderTransitionTracking() {
+			headerTransitionTracking = false;
+			if (headerTransitionRaf) {
+				window.cancelAnimationFrame(headerTransitionRaf);
+				headerTransitionRaf = 0;
+			}
+		}
+
+		function tickHeaderTransition() {
+			headerTransitionRaf = 0;
+			if (!headerTransitionTracking) {
+				return;
+			}
+			syncHeaderOffset({ live: true });
+			headerTransitionRaf = window.requestAnimationFrame(tickHeaderTransition);
+		}
+
+		function beginHeaderTransitionTracking(event) {
+			if (reduceMotion || !isHeaderTransformTransition(event)) {
+				return;
+			}
+			headerTransitionTracking = true;
+			if (!headerTransitionRaf) {
+				headerTransitionRaf = window.requestAnimationFrame(tickHeaderTransition);
+			}
+		}
+
+		function endHeaderTransitionTracking(event) {
+			if (!isHeaderTransformTransition(event)) {
+				return;
+			}
+			stopHeaderTransitionTracking();
+			syncHeaderOffset();
+		}
+
+		function bindHeaderTransitionListeners(header) {
+			if (!header || header.getAttribute('data-kh-ereader-header-bound') === '1') {
+				return;
+			}
+			header.setAttribute('data-kh-ereader-header-bound', '1');
+			header.addEventListener('transitionrun', beginHeaderTransitionTracking);
+			header.addEventListener('transitionstart', beginHeaderTransitionTracking);
+			header.addEventListener('transitionend', endHeaderTransitionTracking);
+			header.addEventListener('transitioncancel', endHeaderTransitionTracking);
+		}
+
+		function syncResumePadding() {
+			if (!resume) {
+				return;
+			}
+			var visible = !resume.hidden && resume.classList.contains('is-visible');
+			if (!visible) {
+				root.style.setProperty('--kh-ereader-resume-pad', '0px');
+				root.classList.remove('kh-ereader-resume-pad');
+				return;
+			}
+			var height = 0;
+			if (typeof resume.offsetHeight === 'number' && resume.offsetHeight > 0) {
+				height = resume.offsetHeight;
+			} else if (typeof resume.getBoundingClientRect === 'function') {
+				height = resume.getBoundingClientRect().height || 0;
+			}
+			var bottomOffset = 18;
+			var safeArea = 0;
+			try {
+				var style = window.getComputedStyle(resume);
+				var bottomProp = parseFloat(style.bottom);
+				if (!isNaN(bottomProp)) {
+					bottomOffset = bottomProp;
+				}
+			} catch (err) {
+				/* ignore */
+			}
+			/*
+			 * CSS bottom already includes env(safe-area-inset-bottom) when
+			 * supported; avoid double-counting by reading computed bottom only.
+			 */
+			var pad = resumeReservePadding({
+				visible: true,
+				height: height,
+				bottomOffset: bottomOffset,
+				safeArea: safeArea
+			});
+			root.style.setProperty('--kh-ereader-resume-pad', pad + 'px');
+			root.classList.add('kh-ereader-resume-pad');
+		}
+
+		function dismissResume() {
+			if (!resume) {
+				return;
+			}
+			resume.hidden = true;
+			resume.classList.remove('is-visible');
+			syncResumePadding();
 		}
 
 		function showToolbar() {
@@ -580,13 +729,18 @@
 				if (offcanvas) {
 					observer.observe(offcanvas, { attributes: true, attributeFilter: ['class'] });
 				}
-				var header = siteHeaderEl();
-				if (header) {
-					observer.observe(header, { attributes: true, attributeFilter: ['class'] });
+				var headerObs = siteHeaderEl();
+				if (headerObs) {
+					observer.observe(headerObs, { attributes: true, attributeFilter: ['class'] });
 				}
 			}
 
 			syncHeaderOffset();
+		}
+
+		var siteHeader = siteHeaderEl();
+		if (siteHeader) {
+			bindHeaderTransitionListeners(siteHeader);
 		}
 
 		syncAaForViewport();
@@ -632,18 +786,12 @@
 				if (savedGo && typeof savedGo.y === 'number') {
 					window.scrollTo({ top: savedGo.y, behavior: prefersReduced() ? 'auto' : 'smooth' });
 				}
-				if (resume) {
-					resume.hidden = true;
-					resume.classList.remove('is-visible');
-				}
+				dismissResume();
 				return;
 			} else if (btn.classList.contains('kh-ereader-resume-reset')) {
 				writePosition(storyId, { y: 0, pct: 0, t: Date.now() });
 				window.scrollTo({ top: 0, behavior: prefersReduced() ? 'auto' : 'smooth' });
-				if (resume) {
-					resume.hidden = true;
-					resume.classList.remove('is-visible');
-				}
+				dismissResume();
 				return;
 			} else {
 				return;
@@ -710,6 +858,9 @@
 		if (resume && saved && saved.pct >= THRESHOLD && saved.pct < 96) {
 			resume.hidden = false;
 			resume.classList.add('is-visible');
+			syncResumePadding();
+		} else {
+			syncResumePadding();
 		}
 
 		window.addEventListener('scroll', function () {
@@ -721,6 +872,7 @@
 			updateProgress();
 			syncAaForViewport();
 			syncHeaderOffset();
+			syncResumePadding();
 		});
 		if (window.matchMedia) {
 			var aaMql = window.matchMedia(AA_MQ);

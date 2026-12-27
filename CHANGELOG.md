@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Re-sync the e-reader header offset during and after site-header CSS hide/reveal transitions so the progress bar and toolbar stay flush (no overlap or blank band while a toolbar control has focus) (#19).
+- Reserve bottom padding while the fixed “Continue where you left off” resume prompt is visible so it never covers the last lines of the story; clear it when the prompt is dismissed (#19).
+
 ## 1.1.5 - 2026-12-27
 
 - Move keyboard focus into the mobile “Aa” display panel when opened, and place the panel after the “Aa” toggle in DOM order (CSS `order` keeps the desktop toolbar layout unchanged).

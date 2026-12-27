@@ -47,10 +47,14 @@ context.window.scrollY = 0;
 context.window.pageYOffset = 0;
 context.window.innerHeight = 800;
 context.window.addEventListener = function () {};
-context.window.requestAnimationFrame = function (fn) { fn(); };
+context.window.requestAnimationFrame = function (fn) { return 1; };
+context.window.cancelAnimationFrame = function () {};
 context.window.matchMedia = function () { return { matches: false }; };
 context.window.MutationObserver = undefined;
 context.window.khAuthorSuiteEreader = { resumeThreshold: 15, i18n: {} };
+context.window.getComputedStyle = function () {
+	return { display: 'block', visibility: 'visible', position: 'sticky', bottom: '18px' };
+};
 
 vm.runInNewContext(source, context);
 
@@ -161,6 +165,24 @@ assert(
 	}),
 	0
 );
+
+const resumePad = context.window.khAuthorSuiteEreaderResumeReservePadding;
+if (typeof resumePad !== 'function') {
+	throw new Error('ereader resume reserve padding helper was not exported');
+}
+assert('resume pad hidden is 0', resumePad({ visible: false, height: 64, bottomOffset: 18 }), 0);
+assert('resume pad visible height + bottom', resumePad({ visible: true, height: 64, bottomOffset: 18 }), 82);
+assert('resume pad includes safe area', resumePad({ visible: true, height: 50, bottomOffset: 18, safeArea: 12 }), 80);
+assert('resume pad clamps negatives', resumePad({ visible: true, height: -10, bottomOffset: -5 }), 0);
+
+const isHeaderTx = context.window.khAuthorSuiteEreaderIsHeaderTransformTransition;
+if (typeof isHeaderTx !== 'function') {
+	throw new Error('ereader header transform transition helper was not exported');
+}
+assert('transform transition matches', isHeaderTx({ propertyName: 'transform' }), true);
+assert('empty property matches', isHeaderTx({ propertyName: '' }), true);
+assert('null event matches', isHeaderTx(null), true);
+assert('opacity transition ignored', isHeaderTx({ propertyName: 'opacity' }), false);
 
 const syncCollapse = context.window.khAuthorSuiteEreaderSyncCollapseButton;
 if (typeof syncCollapse !== 'function') {
@@ -360,5 +382,372 @@ function loadComfortReader(storage) {
 		}
 	});
 });
+
+/**
+ * Full init harness for header-offset transition tracking and resume padding.
+ */
+function loadEreaderShell(options) {
+	options = options || {};
+	const listeners = { window: {}, document: {}, root: {}, header: {}, resume: {} };
+	const rafQueue = [];
+	let rafId = 0;
+	const cancelled = new Set();
+	const classSet = new Set(options.headerHidden ? ['kh-header-hidden'] : []);
+	const toolbarClasses = new Set();
+	const rootClasses = new Set();
+	const styles = {
+		root: {},
+		progress: {},
+		toolbar: {}
+	};
+	let headerRect = Object.assign({ top: 0, bottom: 80, height: 80 }, options.headerRect || {});
+	const resumeState = {
+		hidden: options.resumeVisible ? false : true,
+		classes: new Set(options.resumeVisible ? ['is-visible'] : []),
+		offsetHeight: typeof options.resumeHeight === 'number' ? options.resumeHeight : 64,
+		bottom: typeof options.resumeBottom === 'string' ? options.resumeBottom : '18px'
+	};
+
+	function makeClassList(set) {
+		return {
+			add(name) { set.add(name); },
+			remove(name) { set.delete(name); },
+			contains(name) { return set.has(name); },
+			toggle(name, force) {
+				if (force === true) {
+					set.add(name);
+					return true;
+				}
+				if (force === false) {
+					set.delete(name);
+					return false;
+				}
+				if (set.has(name)) {
+					set.delete(name);
+					return false;
+				}
+				set.add(name);
+				return true;
+			}
+		};
+	}
+
+	const headerAttrs = {};
+	const header = {
+		classList: makeClassList(classSet),
+		offsetHeight: 80,
+		attrs: headerAttrs,
+		getAttribute(name) {
+			return Object.prototype.hasOwnProperty.call(headerAttrs, name) ? headerAttrs[name] : null;
+		},
+		setAttribute(name, value) {
+			headerAttrs[name] = String(value);
+		},
+		getBoundingClientRect() {
+			return Object.assign({}, headerRect);
+		},
+		addEventListener(type, fn) {
+			if (!listeners.header[type]) {
+				listeners.header[type] = [];
+			}
+			listeners.header[type].push(fn);
+		},
+		contains() { return false; },
+		matches() { return false; }
+	};
+
+	const progress = {
+		style: {
+			setProperty(name, value) { styles.progress[name] = value; },
+			getPropertyValue(name) { return styles.progress[name] || ''; }
+		},
+		setAttribute() {}
+	};
+
+	const toolbar = {
+		classList: makeClassList(toolbarClasses),
+		style: {
+			setProperty(name, value) { styles.toolbar[name] = value; },
+			getPropertyValue(name) { return styles.toolbar[name] || ''; }
+		},
+		addEventListener() {},
+		contains() { return false; },
+		matches() { return false; },
+		querySelector() { return null; }
+	};
+
+	const resumeBtns = {
+		go: {
+			classList: {
+				contains(name) { return name === 'kh-ereader-resume-go'; }
+			},
+			hasAttribute() { return false; },
+			closest() { return this; }
+		},
+		reset: {
+			classList: {
+				contains(name) { return name === 'kh-ereader-resume-reset'; }
+			},
+			hasAttribute() { return false; },
+			closest() { return this; }
+		}
+	};
+
+	const resume = {
+		get hidden() { return resumeState.hidden; },
+		set hidden(value) { resumeState.hidden = !!value; },
+		classList: makeClassList(resumeState.classes),
+		get offsetHeight() { return resumeState.offsetHeight; },
+		getBoundingClientRect() {
+			return { height: resumeState.offsetHeight, width: 300, top: 0, bottom: resumeState.offsetHeight };
+		},
+		addEventListener(type, fn) {
+			listeners.resume[type] = fn;
+		}
+	};
+
+	const root = {
+		attrs: { 'data-story-id': '42' },
+		classList: makeClassList(rootClasses),
+		style: {
+			setProperty(name, value) { styles.root[name] = value; },
+			getPropertyValue(name) { return styles.root[name] || ''; }
+		},
+		setAttribute(name, value) { this.attrs[name] = String(value); },
+		getAttribute(name) {
+			return Object.prototype.hasOwnProperty.call(this.attrs, name) ? this.attrs[name] : null;
+		},
+		querySelector(sel) {
+			if (sel === '.kh-ereader-progress') return progress;
+			if (sel === '.kh-ereader-progress-bar') return { style: { width: '' } };
+			if (sel === '.kh-ereader-resume') return resume;
+			if (sel === '.kh-ereader-toolbar') return toolbar;
+			if (sel === '[data-kh-aa-panel]') return null;
+			if (sel === '[data-kh-aa-toggle]') return null;
+			if (sel === '.kh-ereader-toolbar-collapse') return null;
+			if (sel === 'dialog[open]') return null;
+			return null;
+		},
+		querySelectorAll() { return []; },
+		contains(el) {
+			return el === resumeBtns.go || el === resumeBtns.reset || el === toolbar || el === resume;
+		},
+		addEventListener(type, fn) { listeners.root[type] = fn; }
+	};
+
+	const bodyClass = new Set();
+	const storageData = Object.assign({}, options.storage || {});
+	if (options.savedPosition) {
+		storageData['khAuthorSuiteEreaderPos:42'] = JSON.stringify(options.savedPosition);
+	}
+
+	const ctx = {
+		window: {},
+		document: {
+			readyState: 'complete',
+			querySelector(sel) {
+				if (sel === '.kh-ereader') return root;
+				if (sel === 'header#header.ct-header, .site-header') return header;
+				return null;
+			},
+			querySelectorAll() { return []; },
+			getElementById() { return null; },
+			addEventListener(type, fn) { listeners.document[type] = fn; },
+			body: {
+				getAttribute() { return null; },
+				classList: makeClassList(bodyClass)
+			},
+			documentElement: {
+				classList: { contains() { return false; }, add() {}, remove() {} },
+				setAttribute() {},
+				scrollHeight: 4000
+			},
+			activeElement: null
+		},
+		localStorage: {
+			getItem(key) {
+				return Object.prototype.hasOwnProperty.call(storageData, key) ? storageData[key] : null;
+			},
+			setItem(key, value) { storageData[key] = String(value); }
+		},
+		Math,
+		parseInt,
+		Date,
+		JSON,
+		parseFloat
+	};
+	ctx.window = ctx;
+	ctx.window.scrollY = 0;
+	ctx.window.pageYOffset = 0;
+	ctx.window.innerHeight = 800;
+	ctx.window.scrollTo = function () {};
+	ctx.window.addEventListener = function (type, fn) {
+		if (!listeners.window[type]) listeners.window[type] = [];
+		listeners.window[type].push(fn);
+	};
+	ctx.window.requestAnimationFrame = function (fn) {
+		rafId += 1;
+		rafQueue.push({ id: rafId, fn: fn });
+		return rafId;
+	};
+	ctx.window.cancelAnimationFrame = function (id) {
+		cancelled.add(id);
+	};
+	ctx.window.matchMedia = function () {
+		return { matches: !!options.reduceMotion, addEventListener() {}, addListener() {} };
+	};
+	ctx.window.MutationObserver = undefined;
+	ctx.window.getComputedStyle = function (el) {
+		if (el === resume) {
+			return {
+				display: 'flex',
+				visibility: 'visible',
+				position: 'fixed',
+				bottom: resumeState.bottom
+			};
+		}
+		return {
+			display: 'block',
+			visibility: 'visible',
+			position: 'sticky',
+			bottom: '0px'
+		};
+	};
+	ctx.window.khAuthorSuiteEreader = { resumeThreshold: 15, i18n: {} };
+	ctx.window.khAuthorSuiteHeader = { selector: 'header#header.ct-header, .site-header', threshold: 80 };
+
+	vm.runInNewContext(source, ctx);
+
+	function flushRaf(max) {
+		let steps = typeof max === 'number' ? max : 20;
+		while (steps-- > 0 && rafQueue.length) {
+			const next = rafQueue.shift();
+			if (cancelled.has(next.id)) {
+				continue;
+			}
+			next.fn();
+		}
+	}
+
+	function fireHeader(type, propertyName) {
+		const list = listeners.header[type] || [];
+		list.forEach(function (fn) {
+			fn({ propertyName: propertyName || 'transform' });
+		});
+	}
+
+	return {
+		styles,
+		header,
+		resume,
+		root,
+		toolbar,
+		resumeBtns,
+		listeners,
+		setHeaderRect(rect) {
+			headerRect = Object.assign({}, headerRect, rect);
+		},
+		setHeaderHidden(hidden) {
+			if (hidden) classSet.add('kh-header-hidden');
+			else classSet.delete('kh-header-hidden');
+		},
+		setResumeHeight(height) {
+			resumeState.offsetHeight = height;
+		},
+		fireHeader,
+		flushRaf,
+		clickResume(kind) {
+			const btn = kind === 'reset' ? resumeBtns.reset : resumeBtns.go;
+			listeners.root.click({ target: btn });
+		},
+		resize() {
+			(listeners.window.resize || []).forEach(function (fn) { fn(); });
+		},
+		belowHeader() {
+			return styles.root['--kh-ereader-below-header'] || '';
+		},
+		resumePad() {
+			return styles.root['--kh-ereader-resume-pad'] || '';
+		},
+		rafPending() {
+			return rafQueue.filter(function (item) { return !cancelled.has(item.id); }).length;
+		}
+	};
+}
+
+/* Header offset re-syncs on transitionend while revealing (toolbar focus case). */
+{
+	const shell = loadEreaderShell({ headerRect: { top: -40, bottom: 40, height: 80 } });
+	assert('reveal mid-transition initial offset', shell.belowHeader(), '40px');
+
+	shell.fireHeader('transitionrun', 'transform');
+	shell.setHeaderRect({ top: -20, bottom: 60, height: 80 });
+	shell.flushRaf(1);
+	assert('reveal tracks during transitionrun rAF', shell.belowHeader(), '60px');
+
+	shell.setHeaderRect({ top: 0, bottom: 80, height: 80 });
+	shell.fireHeader('transitionend', 'transform');
+	assert('reveal re-syncs on transitionend', shell.belowHeader(), '80px');
+	assert('reveal clears rAF after transitionend', shell.rafPending(), 0);
+}
+
+/* Header offset re-syncs on transitioncancel while hiding (blank-band case). */
+{
+	const shell = loadEreaderShell({
+		headerHidden: true,
+		headerRect: { top: -80, bottom: 0, height: 80 }
+	});
+	assert('hide settled uses class short-circuit', shell.belowHeader(), '0px');
+
+	shell.fireHeader('transitionstart', 'transform');
+	shell.setHeaderRect({ top: -30, bottom: 50, height: 80 });
+	shell.flushRaf(1);
+	assert('hide tracks live geometry during transition', shell.belowHeader(), '50px');
+
+	shell.setHeaderRect({ top: -80, bottom: 0, height: 80 });
+	shell.fireHeader('transitioncancel', 'transform');
+	assert('hide re-syncs on transitioncancel', shell.belowHeader(), '0px');
+	assert('hide clears rAF after transitioncancel', shell.rafPending(), 0);
+}
+
+/* Opacity transitions are ignored (no idle polling). */
+{
+	const shell = loadEreaderShell({ headerRect: { top: 0, bottom: 80, height: 80 } });
+	shell.fireHeader('transitionrun', 'opacity');
+	assert('opacity transition does not start rAF', shell.rafPending(), 0);
+}
+
+/* Resume prompt reserves bottom padding and clears on dismiss. */
+{
+	const shell = loadEreaderShell({
+		resumeVisible: true,
+		resumeHeight: 64,
+		resumeBottom: '18px',
+		savedPosition: { y: 400, pct: 40, t: Date.now() }
+	});
+	assert('resume pad while visible', shell.resumePad(), '82px');
+	assert('resume pad class while visible', shell.root.classList.contains('kh-ereader-resume-pad'), true);
+
+	shell.setResumeHeight(72);
+	shell.resize();
+	assert('resume pad updates on resize', shell.resumePad(), '90px');
+
+	shell.clickResume('go');
+	assert('resume dismissed after go', shell.resume.hidden, true);
+	assert('resume pad cleared after go', shell.resumePad(), '0px');
+	assert('resume pad class cleared after go', shell.root.classList.contains('kh-ereader-resume-pad'), false);
+}
+
+{
+	const shell = loadEreaderShell({
+		resumeVisible: true,
+		resumeHeight: 55,
+		resumeBottom: '18px',
+		savedPosition: { y: 400, pct: 40, t: Date.now() }
+	});
+	assert('resume pad before reset', shell.resumePad(), '73px');
+	shell.clickResume('reset');
+	assert('resume pad cleared after reset', shell.resumePad(), '0px');
+}
 
 console.log('ereader-toolbar tests passed');

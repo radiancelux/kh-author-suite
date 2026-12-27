@@ -394,6 +394,7 @@ $story_tpl   = file_get_contents( $root . '/templates/single-kh_short_story.php'
 $ereader_needles = array(
 	$ereader_css => array(
 		'--kh-ereader-below-header',
+		'--kh-ereader-resume-pad',
 		'.kh-ereader-progress',
 		'z-index: 998',
 		'.kh-ereader-toolbar-panel',
@@ -407,6 +408,9 @@ $ereader_needles = array(
 		'khAuthorSuiteEreaderSyncCollapseButton',
 		'khAuthorSuiteEreaderFormatComfortStep',
 		'khAuthorSuiteEreaderSyncComfortStepButton',
+		'khAuthorSuiteEreaderResumeReservePadding',
+		'transitionend',
+		'transitioncancel',
 		'closeAaPanel',
 		'firstAaPanelControl',
 		'aaPanelActive',
