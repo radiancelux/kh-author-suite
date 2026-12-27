@@ -54,6 +54,9 @@ context.window.khAuthorSuiteEreader = { resumeThreshold: 15, i18n: {} };
 
 vm.runInNewContext(source, context);
 
+/* Keep the object closed over by ereader.js (reassignments to window.khAuthorSuiteEreader do not update it). */
+const ereaderConfig = context.window.khAuthorSuiteEreader;
+
 const decide = context.window.khAuthorSuiteEreaderToolbarDecide;
 if (typeof decide !== 'function') {
 	throw new Error('ereader toolbar decide helper was not exported');
@@ -207,5 +210,76 @@ assert('collapse aria-expanded when collapsed', collapsedBtn.attrs['aria-expande
 assert('collapse aria-label when collapsed', collapsedBtn.attrs['aria-label'], 'Expand reading controls');
 assert('collapse title when collapsed', collapsedBtn.attrs.title, 'Expand reading controls');
 assert('collapse glyph when collapsed', collapsedBtn.icon.textContent, '▾');
+
+const formatStep = context.window.khAuthorSuiteEreaderFormatComfortStep;
+if (typeof formatStep !== 'function') {
+	throw new Error('ereader comfort step format helper was not exported');
+}
+
+/* Mutate the closed-over config object used by i18n(). */
+ereaderConfig.i18n.leadingStep = 'Line spacing: %1$d of %2$d';
+ereaderConfig.i18n.measureStep = 'Reading width: %1$d of %2$d';
+
+const leadingMid = formatStep('leading', 1, 3);
+assert('leading step text mid', leadingMid.stepText, '2/3');
+assert('leading aria mid', leadingMid.ariaLabel, 'Line spacing: 2 of 3');
+assert('leading title mid', leadingMid.title, 'Line spacing: 2 of 3');
+
+const leadingFirst = formatStep('leading', 0, 3);
+assert('leading step text first', leadingFirst.stepText, '1/3');
+assert('leading aria first', leadingFirst.ariaLabel, 'Line spacing: 1 of 3');
+
+const leadingLast = formatStep('leading', 2, 3);
+assert('leading step text last', leadingLast.stepText, '3/3');
+assert('leading aria last', leadingLast.ariaLabel, 'Line spacing: 3 of 3');
+
+const measureMid = formatStep('measure', 1, 3);
+assert('measure step text mid', measureMid.stepText, '2/3');
+assert('measure aria mid', measureMid.ariaLabel, 'Reading width: 2 of 3');
+assert('measure title mid', measureMid.title, 'Reading width: 2 of 3');
+
+const measureClamped = formatStep('measure', 99, 3);
+assert('measure clamps high index', measureClamped.stepText, '3/3');
+assert('measure clamps high aria', measureClamped.ariaLabel, 'Reading width: 3 of 3');
+
+const syncStep = context.window.khAuthorSuiteEreaderSyncComfortStepButton;
+if (typeof syncStep !== 'function') {
+	throw new Error('ereader comfort step sync helper was not exported');
+}
+
+function makeStepBtn() {
+	const attrs = {};
+	const step = { textContent: '2/3' };
+	return {
+		attrs,
+		step,
+		setAttribute(name, value) {
+			attrs[name] = String(value);
+		},
+		querySelector(sel) {
+			return sel === '.kh-ereader-step' ? step : null;
+		}
+	};
+}
+
+const spacingBtn = makeStepBtn();
+syncStep(spacingBtn, 'leading', 0, 3);
+assert('sync leading step text', spacingBtn.step.textContent, '1/3');
+assert('sync leading aria', spacingBtn.attrs['aria-label'], 'Line spacing: 1 of 3');
+assert('sync leading title', spacingBtn.attrs.title, 'Line spacing: 1 of 3');
+
+const widthBtn = makeStepBtn();
+syncStep(widthBtn, 'measure', 2, 3);
+assert('sync measure step text', widthBtn.step.textContent, '3/3');
+assert('sync measure aria', widthBtn.attrs['aria-label'], 'Reading width: 3 of 3');
+assert('sync measure title', widthBtn.attrs.title, 'Reading width: 3 of 3');
+
+/* English fallbacks when i18n keys are missing. */
+delete ereaderConfig.i18n.leadingStep;
+delete ereaderConfig.i18n.measureStep;
+const fallback = formatStep('leading', 1, 3);
+assert('leading fallback aria', fallback.ariaLabel, 'Line spacing: 2 of 3');
+const fallbackMeasure = formatStep('measure', 0, 3);
+assert('measure fallback aria', fallbackMeasure.ariaLabel, 'Reading width: 1 of 3');
 
 console.log('ereader-toolbar tests passed');

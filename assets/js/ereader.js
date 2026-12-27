@@ -25,6 +25,57 @@
 		return (config.i18n && config.i18n[key]) || fallback;
 	}
 
+	/**
+	 * Format Spacing / Width step badge + accessible labels.
+	 *
+	 * @param {'leading'|'measure'} kind
+	 * @param {number} index 0-based step index
+	 * @param {number} total Step count
+	 * @return {{ stepText: string, ariaLabel: string, title: string }}
+	 */
+	function formatComfortStep(kind, index, total) {
+		var count = Math.max(1, parseInt(total, 10) || 1);
+		var current = clamp(parseInt(index, 10) || 0, 0, count - 1) + 1;
+		var stepText = current + '/' + count;
+		var key = kind === 'measure' ? 'measureStep' : 'leadingStep';
+		var fallback = kind === 'measure'
+			? 'Reading width: %1$d of %2$d'
+			: 'Line spacing: %1$d of %2$d';
+		var label = i18n(key, fallback)
+			.replace(/%1\$d/g, String(current))
+			.replace(/%2\$d/g, String(count));
+		return {
+			stepText: stepText,
+			ariaLabel: label,
+			title: label
+		};
+	}
+
+	window.khAuthorSuiteEreaderFormatComfortStep = formatComfortStep;
+
+	/**
+	 * Keep Spacing / Width button step badge + aria-label / title in sync.
+	 *
+	 * @param {HTMLElement|null} btn
+	 * @param {'leading'|'measure'} kind
+	 * @param {number} index
+	 * @param {number} total
+	 */
+	function syncComfortStepButton(btn, kind, index, total) {
+		if (!btn) {
+			return;
+		}
+		var formatted = formatComfortStep(kind, index, total);
+		var stepEl = btn.querySelector('.kh-ereader-step');
+		if (stepEl) {
+			stepEl.textContent = formatted.stepText;
+		}
+		btn.setAttribute('aria-label', formatted.ariaLabel);
+		btn.setAttribute('title', formatted.title);
+	}
+
+	window.khAuthorSuiteEreaderSyncComfortStepButton = syncComfortStepButton;
+
 	function readPrefs() {
 		try {
 			return JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') || {};
@@ -104,6 +155,19 @@
 				? i18n('focusOff', 'Exit focus')
 				: i18n('focusOn', 'Focus mode');
 		}
+
+		syncComfortStepButton(
+			root.querySelector('[data-kh-leading]'),
+			'leading',
+			leading,
+			LEADING_STEPS.length
+		);
+		syncComfortStepButton(
+			root.querySelector('[data-kh-measure]'),
+			'measure',
+			measure,
+			MEASURE_STEPS.length
+		);
 	}
 
 	function scrollPercent() {
@@ -260,6 +324,15 @@
 			return !!(aaPanel && aaPanel.classList.contains('is-open'));
 		}
 
+		function firstAaPanelControl() {
+			if (!aaPanel) {
+				return null;
+			}
+			return aaPanel.querySelector(
+				'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+			);
+		}
+
 		function setAaOpen(open) {
 			if (!aaPanel || !aaToggle) {
 				return;
@@ -272,6 +345,16 @@
 			aaToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
 			if (open) {
 				showToolbar();
+				/* Mobile Aa panel precedes Focus/Collapse in DOM after the toggle;
+				 * move focus into the panel so Tab enters its controls. */
+				if (aaPanelActive()) {
+					var focusTarget = firstAaPanelControl();
+					if (focusTarget && typeof focusTarget.focus === 'function') {
+						window.requestAnimationFrame(function () {
+							focusTarget.focus();
+						});
+					}
+				}
 			}
 		}
 
