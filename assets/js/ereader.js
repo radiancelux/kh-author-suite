@@ -11,6 +11,7 @@
 	var POS_PREFIX = 'khAuthorSuiteEreaderPos:';
 	var config = window.khAuthorSuiteEreader || {};
 	var THRESHOLD = parseInt(config.resumeThreshold, 10) || 15;
+	var AA_MQ = '(max-width: 720px)';
 
 	var SIZE_STEPS = [0.95, 1.05, 1.15, 1.28, 1.42];
 	var LEADING_STEPS = [1.5, 1.7, 1.9];
@@ -18,6 +19,10 @@
 
 	function $(root, sel) {
 		return root.querySelector(sel);
+	}
+
+	function i18n(key, fallback) {
+		return (config.i18n && config.i18n[key]) || fallback;
 	}
 
 	function readPrefs() {
@@ -96,8 +101,8 @@
 		if (focusBtn) {
 			focusBtn.setAttribute('aria-pressed', focus ? 'true' : 'false');
 			focusBtn.textContent = focus
-				? ((config.i18n && config.i18n.focusOff) || 'Exit focus')
-				: ((config.i18n && config.i18n.focusOn) || 'Focus mode');
+				? i18n('focusOff', 'Exit focus')
+				: i18n('focusOn', 'Focus mode');
 		}
 	}
 
@@ -173,6 +178,35 @@
 
 	window.khAuthorSuiteEreaderVisibleHeaderOffset = visibleHeaderOffset;
 
+	/**
+	 * Sync collapse control accessible name + glyph.
+	 *
+	 * @param {HTMLElement} btn
+	 * @param {boolean} collapsed
+	 */
+	function syncCollapseButton(btn, collapsed) {
+		if (!btn) {
+			return;
+		}
+		var label = collapsed
+			? i18n('expand', 'Expand reading controls')
+			: i18n('collapse', 'Collapse reading controls');
+		btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+		btn.setAttribute('aria-label', label);
+		btn.setAttribute('title', label);
+		var icon = btn.querySelector('.kh-ereader-toolbar-collapse-icon');
+		if (icon) {
+			icon.textContent = collapsed ? '▾' : '▴';
+			icon.setAttribute('aria-hidden', 'true');
+		}
+	}
+
+	window.khAuthorSuiteEreaderSyncCollapseButton = syncCollapseButton;
+
+	function aaPanelActive() {
+		return !!(window.matchMedia && window.matchMedia(AA_MQ).matches);
+	}
+
 	function init() {
 		var root = document.querySelector('.kh-ereader');
 		if (!root) {
@@ -187,6 +221,13 @@
 		var bar = $(root, '.kh-ereader-progress-bar');
 		var resume = $(root, '.kh-ereader-resume');
 		var toolbar = $(root, '.kh-ereader-toolbar');
+		var aaPanel = $(root, '[data-kh-aa-panel]');
+		var aaToggle = $(root, '[data-kh-aa-toggle]');
+		var collapseBtn = $(root, '.kh-ereader-toolbar-collapse');
+
+		if (collapseBtn) {
+			syncCollapseButton(collapseBtn, !!(toolbar && toolbar.classList.contains('is-collapsed')));
+		}
 
 		function updateProgress() {
 			var pct = clamp(scrollPercent(), 0, 100);
@@ -212,6 +253,52 @@
 
 		function prefersReduced() {
 			return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		}
+
+		/* ----- Aa display panel (mobile) ----- */
+		function isAaOpen() {
+			return !!(aaPanel && aaPanel.classList.contains('is-open'));
+		}
+
+		function setAaOpen(open) {
+			if (!aaPanel || !aaToggle) {
+				return;
+			}
+			if (!aaPanelActive()) {
+				open = false;
+			}
+			aaPanel.classList.toggle('is-open', !!open);
+			aaPanel.setAttribute('aria-hidden', open ? 'false' : 'true');
+			aaToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+			if (open) {
+				showToolbar();
+			}
+		}
+
+		function closeAaPanel(returnFocus) {
+			if (!isAaOpen()) {
+				return false;
+			}
+			setAaOpen(false);
+			if (returnFocus && aaToggle && typeof aaToggle.focus === 'function') {
+				aaToggle.focus();
+			}
+			return true;
+		}
+
+		function syncAaForViewport() {
+			if (!aaPanel || !aaToggle) {
+				return;
+			}
+			if (!aaPanelActive()) {
+				aaPanel.classList.remove('is-open');
+				aaPanel.removeAttribute('aria-hidden');
+				aaToggle.setAttribute('aria-expanded', 'false');
+				return;
+			}
+			if (!isAaOpen()) {
+				aaPanel.setAttribute('aria-hidden', 'true');
+			}
 		}
 
 		/* ----- Toolbar auto-hide (mirrors header-autohide) ----- */
@@ -251,11 +338,30 @@
 			});
 		}
 
+		function applyHeaderOffset(offset) {
+			var value = offset + 'px';
+			root.style.setProperty('--kh-ereader-below-header', value);
+			if (progress) {
+				progress.style.setProperty('--kh-ereader-below-header', value);
+			}
+			if (toolbar) {
+				toolbar.style.setProperty('--kh-ereader-below-header', value);
+			}
+		}
+
 		function syncHeaderOffset() {
+			var offset = measureHeaderOffset();
+			/*
+			 * Progress always tracks the live header occupancy so it tucks under
+			 * a visible header and rises when the header hides.
+			 */
+			root.style.setProperty('--kh-ereader-below-header', offset + 'px');
+			if (progress) {
+				progress.style.setProperty('--kh-ereader-below-header', offset + 'px');
+			}
 			if (!toolbar) {
 				return;
 			}
-			var offset = measureHeaderOffset();
 			/*
 			 * While the toolbar is hidden, do not shrink the offset. The hide
 			 * transform includes --kh-ereader-below-header so collapsing it
@@ -275,7 +381,7 @@
 				return;
 			}
 			toolbar.classList.remove(TOOLBAR_HIDDEN);
-			toolbar.style.setProperty('--kh-ereader-below-header', measureHeaderOffset() + 'px');
+			applyHeaderOffset(measureHeaderOffset());
 		}
 
 		function hideToolbar() {
@@ -287,11 +393,14 @@
 				return;
 			}
 			/* Capture header height before hiding so the transform clears it. */
-			toolbar.style.setProperty('--kh-ereader-below-header', measureHeaderOffset() + 'px');
+			applyHeaderOffset(measureHeaderOffset());
 			toolbar.classList.add(TOOLBAR_HIDDEN);
 		}
 
 		function drawerOpen() {
+			if (isAaOpen()) {
+				return true;
+			}
 			var oc = document.getElementById('offcanvas');
 			if (oc && oc.classList.contains('active')) {
 				return true;
@@ -397,9 +506,16 @@
 			syncHeaderOffset();
 		}
 
+		syncAaForViewport();
+
 		root.addEventListener('click', function (e) {
 			var btn = e.target.closest ? e.target.closest('button') : null;
 			if (!btn || !root.contains(btn)) {
+				return;
+			}
+
+			if (btn.hasAttribute('data-kh-aa-toggle')) {
+				setAaOpen(!isAaOpen());
 				return;
 			}
 
@@ -418,10 +534,15 @@
 				prefs.dropcap = prefs.dropcap === 0 || prefs.dropcap === false ? 1 : 0;
 			} else if (btn.hasAttribute('data-kh-focus')) {
 				prefs.focus = !prefs.focus;
+				if (prefs.focus) {
+					closeAaPanel(false);
+				}
 			} else if (btn.classList.contains('kh-ereader-toolbar-collapse')) {
 				var collapsed = toolbar.classList.toggle('is-collapsed');
-				btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-				btn.textContent = collapsed ? '▾' : '▴';
+				syncCollapseButton(btn, collapsed);
+				if (collapsed) {
+					closeAaPanel(false);
+				}
 				return;
 			} else if (btn.classList.contains('kh-ereader-resume-go')) {
 				var savedGo = readPosition(storyId);
@@ -450,6 +571,58 @@
 			syncHeaderOffset();
 		});
 
+		document.addEventListener('pointerdown', function (e) {
+			if (!isAaOpen()) {
+				return;
+			}
+			var target = e.target;
+			if (target && target.nodeType === 3) {
+				target = target.parentElement;
+			}
+			if (target && aaPanel && aaPanel.contains(target)) {
+				return;
+			}
+			if (target && aaToggle && (aaToggle === target || aaToggle.contains(target))) {
+				return;
+			}
+			closeAaPanel(false);
+		});
+
+		document.addEventListener('keydown', function (e) {
+			var key = e.key || e.code;
+			if (key !== 'Escape' && key !== 'Esc' && e.keyCode !== 27) {
+				return;
+			}
+
+			/* Close Aa panel / e-reader dialogs before exiting Focus mode. */
+			if (closeAaPanel(true)) {
+				e.preventDefault();
+				e.stopPropagation();
+				return;
+			}
+
+			var openDialog = root.querySelector('dialog[open]');
+			if (openDialog) {
+				if (typeof openDialog.close === 'function') {
+					openDialog.close();
+				} else {
+					openDialog.removeAttribute('open');
+				}
+				e.preventDefault();
+				return;
+			}
+
+			if (!document.body.classList.contains('kh-ereader-focus')) {
+				return;
+			}
+
+			prefs.focus = false;
+			writePrefs(prefs);
+			applyPrefs(root, prefs);
+			syncHeaderOffset();
+			e.preventDefault();
+		}, true);
+
 		var saved = readPosition(storyId);
 		if (resume && saved && saved.pct >= THRESHOLD && saved.pct < 96) {
 			resume.hidden = false;
@@ -463,8 +636,20 @@
 		}, { passive: true });
 		window.addEventListener('resize', function () {
 			updateProgress();
+			syncAaForViewport();
 			syncHeaderOffset();
 		});
+		if (window.matchMedia) {
+			var aaMql = window.matchMedia(AA_MQ);
+			var onAaMq = function () {
+				syncAaForViewport();
+			};
+			if (typeof aaMql.addEventListener === 'function') {
+				aaMql.addEventListener('change', onAaMq);
+			} else if (typeof aaMql.addListener === 'function') {
+				aaMql.addListener(onAaMq);
+			}
+		}
 		updateProgress();
 		syncHeaderOffset();
 	}
