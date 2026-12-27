@@ -4,6 +4,7 @@
   "description": "Dev tooling: WordPress Playground sandbox and Playwright E2E for KH Author Suite",
   "scripts": {
     "wp:start": "node playground/wp-start.mjs",
+    "test": "node tests/header-autohide.test.js && node tests/ereader-toolbar.test.js",
     "test:e2e": "playwright test",
     "playground:assets": "python3 playground/scripts/generate-assets.py"
   },

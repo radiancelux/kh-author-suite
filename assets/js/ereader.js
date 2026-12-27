@@ -107,6 +107,29 @@
 		return (window.scrollY / max) * 100;
 	}
 
+	/**
+	 * Same scroll hide/reveal decision as header-autohide.js.
+	 * Prefer the shared helper when that script is also loaded.
+	 */
+	function decideToolbar(y, last, flags) {
+		if (typeof window.khAuthorSuiteHeaderDecide === 'function') {
+			return window.khAuthorSuiteHeaderDecide(y, last, flags);
+		}
+		var delta = y - last;
+		if (flags.reduceMotion || y <= flags.threshold || flags.drawerOpen || flags.focusLocked) {
+			return 'show';
+		}
+		if (delta >= 6) {
+			return 'hide';
+		}
+		if (delta <= -4) {
+			return 'show';
+		}
+		return 'keep';
+	}
+
+	window.khAuthorSuiteEreaderToolbarDecide = decideToolbar;
+
 	function init() {
 		var root = document.querySelector('.kh-ereader');
 		if (!root) {
@@ -144,6 +167,185 @@
 			}, 200);
 		}
 
+		function prefersReduced() {
+			return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		}
+
+		/* ----- Toolbar auto-hide (mirrors header-autohide) ----- */
+		var TOOLBAR_HIDDEN = 'kh-ereader-toolbar-hidden';
+		var headerCfg = window.khAuthorSuiteHeader || {};
+		var headerSelector = headerCfg.selector || 'header#header.ct-header, .site-header';
+		var scrollThreshold = parseInt(headerCfg.threshold, 10) || 80;
+		var lastY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+		var ticking = false;
+		var kbFocus = false;
+		var reduceMotion = prefersReduced();
+
+		function siteHeaderEl() {
+			return document.querySelector(headerSelector);
+		}
+
+		function measureHeaderOffset() {
+			if (document.body.classList.contains('kh-ereader-focus')) {
+				return 0;
+			}
+			var header = siteHeaderEl();
+			if (!header || header.classList.contains('kh-header-hidden')) {
+				return 0;
+			}
+			var style = window.getComputedStyle(header);
+			if (style.display === 'none' || style.visibility === 'hidden') {
+				return 0;
+			}
+			return Math.round(header.getBoundingClientRect().height) || header.offsetHeight || 0;
+		}
+
+		function syncHeaderOffset() {
+			if (!toolbar) {
+				return;
+			}
+			var offset = measureHeaderOffset();
+			/*
+			 * While the toolbar is hidden, do not shrink the offset. The hide
+			 * transform includes --kh-ereader-below-header so collapsing it
+			 * early would peek the toolbar over a still-visible site header.
+			 */
+			if (toolbar.classList.contains(TOOLBAR_HIDDEN)) {
+				var current = parseInt(toolbar.style.getPropertyValue('--kh-ereader-below-header'), 10) || 0;
+				if (offset < current) {
+					return;
+				}
+			}
+			toolbar.style.setProperty('--kh-ereader-below-header', offset + 'px');
+		}
+
+		function showToolbar() {
+			if (!toolbar) {
+				return;
+			}
+			toolbar.classList.remove(TOOLBAR_HIDDEN);
+			toolbar.style.setProperty('--kh-ereader-below-header', measureHeaderOffset() + 'px');
+		}
+
+		function hideToolbar() {
+			if (!toolbar) {
+				return;
+			}
+			if (reduceMotion) {
+				showToolbar();
+				return;
+			}
+			/* Capture header height before hiding so the transform clears it. */
+			toolbar.style.setProperty('--kh-ereader-below-header', measureHeaderOffset() + 'px');
+			toolbar.classList.add(TOOLBAR_HIDDEN);
+		}
+
+		function drawerOpen() {
+			var oc = document.getElementById('offcanvas');
+			if (oc && oc.classList.contains('active')) {
+				return true;
+			}
+			var panel = document.body.getAttribute('data-panel');
+			if (panel && panel.indexOf('in') !== -1) {
+				return true;
+			}
+			if (document.body.classList.contains('nav-open') || document.documentElement.classList.contains('nav-open')) {
+				return true;
+			}
+			return !!document.querySelector('.ct-drawer-canvas.active, #offcanvas.active, dialog[open]');
+		}
+
+		function focusLocked() {
+			if (!toolbar) {
+				return false;
+			}
+			if (toolbar.matches && toolbar.matches(':focus-within')) {
+				return true;
+			}
+			if (!kbFocus) {
+				return false;
+			}
+			var active = document.activeElement;
+			return !!(active && toolbar.contains(active));
+		}
+
+		function updateToolbar() {
+			ticking = false;
+			if (!toolbar) {
+				return;
+			}
+			var y = Math.max(0, window.scrollY || window.pageYOffset || 0);
+			var action = decideToolbar(y, lastY, {
+				threshold: scrollThreshold,
+				drawerOpen: drawerOpen(),
+				focusLocked: focusLocked(),
+				reduceMotion: reduceMotion
+			});
+			if (action === 'show') {
+				showToolbar();
+				lastY = y;
+				return;
+			}
+			if (action === 'hide') {
+				hideToolbar();
+				lastY = y;
+				return;
+			}
+			syncHeaderOffset();
+		}
+
+		function onScrollToolbar() {
+			if (ticking) {
+				return;
+			}
+			ticking = true;
+			window.requestAnimationFrame(updateToolbar);
+		}
+
+		if (toolbar) {
+			toolbar.addEventListener('focusin', function (event) {
+				var visible = true;
+				try {
+					if (event.target.matches) {
+						visible = event.target.matches(':focus-visible');
+					}
+				} catch (err) {
+					visible = true;
+				}
+				if (!visible) {
+					return;
+				}
+				kbFocus = true;
+				showToolbar();
+			});
+			toolbar.addEventListener('focusout', function () {
+				kbFocus = false;
+			});
+			toolbar.addEventListener('pointerdown', function () {
+				kbFocus = false;
+			});
+
+			if (window.MutationObserver) {
+				var observer = new MutationObserver(function () {
+					if (drawerOpen()) {
+						showToolbar();
+					}
+					syncHeaderOffset();
+				});
+				observer.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-panel'] });
+				var offcanvas = document.getElementById('offcanvas');
+				if (offcanvas) {
+					observer.observe(offcanvas, { attributes: true, attributeFilter: ['class'] });
+				}
+				var header = siteHeaderEl();
+				if (header) {
+					observer.observe(header, { attributes: true, attributeFilter: ['class'] });
+				}
+			}
+
+			syncHeaderOffset();
+		}
+
 		root.addEventListener('click', function (e) {
 			var btn = e.target.closest ? e.target.closest('button') : null;
 			if (!btn || !root.contains(btn)) {
@@ -171,9 +373,9 @@
 				btn.textContent = collapsed ? '▾' : '▴';
 				return;
 			} else if (btn.classList.contains('kh-ereader-resume-go')) {
-				var saved = readPosition(storyId);
-				if (saved && typeof saved.y === 'number') {
-					window.scrollTo({ top: saved.y, behavior: prefersReduced() ? 'auto' : 'smooth' });
+				var savedGo = readPosition(storyId);
+				if (savedGo && typeof savedGo.y === 'number') {
+					window.scrollTo({ top: savedGo.y, behavior: prefersReduced() ? 'auto' : 'smooth' });
 				}
 				if (resume) {
 					resume.hidden = true;
@@ -194,11 +396,8 @@
 
 			writePrefs(prefs);
 			applyPrefs(root, prefs);
+			syncHeaderOffset();
 		});
-
-		function prefersReduced() {
-			return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		}
 
 		var saved = readPosition(storyId);
 		if (resume && saved && saved.pct >= THRESHOLD && saved.pct < 96) {
@@ -209,9 +408,14 @@
 		window.addEventListener('scroll', function () {
 			updateProgress();
 			savePosition();
+			onScrollToolbar();
 		}, { passive: true });
-		window.addEventListener('resize', updateProgress);
+		window.addEventListener('resize', function () {
+			updateProgress();
+			syncHeaderOffset();
+		});
 		updateProgress();
+		syncHeaderOffset();
 	}
 
 	/* Apply theme immediately to reduce a flash of the wrong palette. */

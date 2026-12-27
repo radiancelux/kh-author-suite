@@ -200,7 +200,9 @@ Use **Order** (page attributes) to control previous/next sequence. If Order is u
 
 ```bash
 php tests/run.php
+npm test
 node tests/header-autohide.test.js
+node tests/ereader-toolbar.test.js
 node --check assets/js/review-carousel.js
 node --check assets/js/ereader.js
 node --check assets/js/book-3d-block.js
